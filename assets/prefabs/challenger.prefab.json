@@ -96,7 +96,8 @@
             "drop_roll": "prefabs/drop-roll.prefab.json",
             "death_burst": "prefabs/nova.prefab.json",
             "minion": "prefabs/drifter.prefab.json",
-            "shield_segment": "prefabs/shield-segment.prefab.json"
+            "shield_segment": "prefabs/shield-segment.prefab.json",
+            "brood_spawn": "prefabs/brood-spawn.prefab.json"
           }
         },
         "sindri.sprite": {
