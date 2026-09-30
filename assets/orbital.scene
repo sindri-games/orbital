@@ -171,7 +171,7 @@
         },
         "sindri.script": {
           "properties": {
-            "catalog": "profiles/module-catalog.profile.json",
+            "catalog": "profiles/module-catalog.profile",
             "slot": 0.0
           },
           "script": "Module",
@@ -351,7 +351,7 @@
         },
         "sindri.script": {
           "properties": {
-            "catalog": "profiles/module-catalog.profile.json",
+            "catalog": "profiles/module-catalog.profile",
             "slot": 1.0
           },
           "script": "Module",
@@ -531,7 +531,7 @@
         },
         "sindri.script": {
           "properties": {
-            "catalog": "profiles/module-catalog.profile.json",
+            "catalog": "profiles/module-catalog.profile",
             "slot": 2.0
           },
           "script": "Module",
@@ -711,7 +711,7 @@
         },
         "sindri.script": {
           "properties": {
-            "catalog": "profiles/module-catalog.profile.json",
+            "catalog": "profiles/module-catalog.profile",
             "slot": 3.0
           },
           "script": "Module",
@@ -891,7 +891,7 @@
         },
         "sindri.script": {
           "properties": {
-            "catalog": "profiles/module-catalog.profile.json",
+            "catalog": "profiles/module-catalog.profile",
             "slot": 4.0
           },
           "script": "Module",
@@ -1071,7 +1071,7 @@
         },
         "sindri.script": {
           "properties": {
-            "catalog": "profiles/module-catalog.profile.json",
+            "catalog": "profiles/module-catalog.profile",
             "slot": 5.0
           },
           "script": "Module",
@@ -1251,7 +1251,7 @@
               "Nova Imprint",
               "Gravity Anchor"
             ],
-            "catalog": "profiles/module-catalog.profile.json",
+            "catalog": "profiles/module-catalog.profile",
             "offers": 3.0
           },
           "script": "UpgradeChooser",
@@ -1276,8 +1276,8 @@
       "components": {
         "sindri.script": {
           "properties": {
-            "catalog": "profiles/synergy-catalog.profile.json",
-            "celebration": "prefabs/spectacle.prefab.json"
+            "catalog": "profiles/synergy-catalog.profile",
+            "celebration": "prefabs/spectacle.prefab"
           },
           "script": "Synergies",
           "source": "scripts/synergies.decay"
@@ -1308,28 +1308,28 @@
       "components": {
         "sindri.script": {
           "properties": {
-            "aegis": "prefabs/aegis.prefab.json",
-            "architect": "prefabs/architect.prefab.json",
+            "aegis": "prefabs/aegis.prefab",
+            "architect": "prefabs/architect.prefab",
             "arena": 7.5,
             "boss_at": 180.0,
-            "brood": "prefabs/brood.prefab.json",
-            "charger": "prefabs/charger.prefab.json",
-            "crown": "prefabs/crown.prefab.json",
-            "drifter": "prefabs/drifter.prefab.json",
+            "brood": "prefabs/brood.prefab",
+            "charger": "prefabs/charger.prefab",
+            "crown": "prefabs/crown.prefab",
+            "drifter": "prefabs/drifter.prefab",
             "elite_after": 105.0,
             "elite_base": 0.025,
             "elite_bonus_scale": 0.65,
             "elite_cap": 0.32,
             "elite_time_divisor": 3000.0,
-            "harrower": "prefabs/harrower.prefab.json",
-            "last_light": "prefabs/last-light.prefab.json",
-            "leviathan": "prefabs/leviathan.prefab.json",
-            "mirror": "prefabs/mirror.prefab.json",
-            "prism": "prefabs/prism.prefab.json",
-            "singularity": "prefabs/singularity.prefab.json",
-            "spine": "prefabs/spine.prefab.json",
-            "splitter": "prefabs/splitter.prefab.json",
-            "warden": "prefabs/warden.prefab.json",
+            "harrower": "prefabs/harrower.prefab",
+            "last_light": "prefabs/last-light.prefab",
+            "leviathan": "prefabs/leviathan.prefab",
+            "mirror": "prefabs/mirror.prefab",
+            "prism": "prefabs/prism.prefab",
+            "singularity": "prefabs/singularity.prefab",
+            "spine": "prefabs/spine.prefab",
+            "splitter": "prefabs/splitter.prefab",
+            "warden": "prefabs/warden.prefab",
             "wave_gap": 6.0
           },
           "script": "Director",
@@ -2541,11 +2541,11 @@
         },
         "sindri.script": {
           "properties": {
-            "bullet": "prefabs/bullet.prefab.json",
+            "bullet": "prefabs/bullet.prefab",
             "edge_padding": 0.28,
             "invulnerable_for": 0.9,
-            "mine": "prefabs/mine.prefab.json",
-            "muzzle_fx": "prefabs/spectacle.prefab.json"
+            "mine": "prefabs/mine.prefab",
+            "muzzle_fx": "prefabs/spectacle.prefab"
           },
           "script": "Player",
           "source": "scripts/player.decay"

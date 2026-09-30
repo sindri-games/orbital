@@ -36,11 +36,11 @@
         "sindri.script": {
           "source": "scripts/combat-lab.decay", "script": "CombatLab",
           "properties": {
-            "gas_cloud": "prefabs/attack-gas-cloud.prefab.json",
-            "hostile_mine": "prefabs/attack-hostile-mine.prefab.json",
-            "shockwave": "prefabs/attack-shockwave.prefab.json",
-            "gravity_well": "prefabs/attack-gravity-well.prefab.json",
-            "target": "prefabs/combat-lab-target.prefab.json"
+            "gas_cloud": "prefabs/attack-gas-cloud.prefab",
+            "hostile_mine": "prefabs/attack-hostile-mine.prefab",
+            "shockwave": "prefabs/attack-shockwave.prefab",
+            "gravity_well": "prefabs/attack-gravity-well.prefab",
+            "target": "prefabs/combat-lab-target.prefab"
           }
         }
       }

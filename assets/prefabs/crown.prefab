@@ -1,12 +1,12 @@
 {
   "format_version": 1,
   "metadata": {
-    "name": "Leviathan"
+    "name": "Crown"
   },
   "entities": [
     {
-      "id": "leviathan",
-      "name": "Leviathan",
+      "id": "crown",
+      "name": "Crown",
       "transform_3d": {
         "position": [
           0.0,
@@ -20,8 +20,8 @@
           1.0
         ],
         "scale": [
-          2.35,
-          2.35,
+          1.0,
+          1.0,
           1.0
         ]
       },
@@ -77,9 +77,9 @@
           "lifetime": 1.05,
           "size": 0.16,
           "tint": [
-            0.43,
             1.0,
-            0.79,
+            0.88,
+            0.42,
             1.0
           ],
           "fade": true,
@@ -87,17 +87,18 @@
           "layer": 6
         },
         "sindri.script": {
-          "source": "scripts/leviathan.decay",
-          "script": "Leviathan",
+          "source": "scripts/crown.decay",
+          "script": "Crown",
           "properties": {
-            "shot": "prefabs/enemy-bullet.prefab.json",
-            "core": "prefabs/core.prefab.json",
-            "drop_roll": "prefabs/drop-roll.prefab.json",
-            "death_burst": "prefabs/nova.prefab.json"
+            "shot": "prefabs/enemy-bullet.prefab",
+            "core": "prefabs/core.prefab",
+            "drop_roll": "prefabs/drop-roll.prefab",
+            "death_burst": "prefabs/nova.prefab",
+            "minion": "prefabs/drifter.prefab"
           }
         },
         "sindri.sprite": {
-          "texture": "textures/leviathan.png#body-0",
+          "texture": "textures/crown.png#body-0",
           "tint": [
             1.0,
             1.0,

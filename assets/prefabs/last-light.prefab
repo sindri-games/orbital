@@ -1,12 +1,12 @@
 {
   "format_version": 1,
   "metadata": {
-    "name": "Architect"
+    "name": "LastLight"
   },
   "entities": [
     {
-      "id": "architect",
-      "name": "Architect",
+      "id": "last-light",
+      "name": "LastLight",
       "transform_3d": {
         "position": [
           0.0,
@@ -77,9 +77,9 @@
           "lifetime": 1.05,
           "size": 0.16,
           "tint": [
-            0.45,
-            0.96,
             1.0,
+            0.95,
+            0.6,
             1.0
           ],
           "fade": true,
@@ -87,17 +87,17 @@
           "layer": 6
         },
         "sindri.script": {
-          "source": "scripts/architect.decay",
-          "script": "Architect",
+          "source": "scripts/last-light.decay",
+          "script": "LastLight",
           "properties": {
-            "shot": "prefabs/enemy-bullet.prefab.json",
-            "core": "prefabs/core.prefab.json",
-            "drop_roll": "prefabs/drop-roll.prefab.json",
-            "death_burst": "prefabs/nova.prefab.json"
+            "shot": "prefabs/enemy-bullet.prefab",
+            "core": "prefabs/core.prefab",
+            "drop_roll": "prefabs/drop-roll.prefab",
+            "death_burst": "prefabs/nova.prefab"
           }
         },
         "sindri.sprite": {
-          "texture": "textures/architect.png#body-0",
+          "texture": "textures/last-light.png#body-0",
           "tint": [
             1.0,
             1.0,

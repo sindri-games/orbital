@@ -12,7 +12,7 @@
           "source": "scripts/drop-roll.decay",
           "script": "DropRoll",
           "properties": {
-            "powerup": "prefabs/powerup.prefab.json",
+            "powerup": "prefabs/powerup.prefab",
             "regular_chance": 0.058,
             "elite_chance": 0.26,
             "boss_chance": 1.0,

@@ -1,12 +1,12 @@
 {
   "format_version": 1,
   "metadata": {
-    "name": "Harrower"
+    "name": "Mirror"
   },
   "entities": [
     {
-      "id": "harrower",
-      "name": "Harrower",
+      "id": "mirror",
+      "name": "Mirror",
       "transform_3d": {
         "position": [
           0.0,
@@ -78,8 +78,8 @@
           "size": 0.16,
           "tint": [
             1.0,
-            0.61,
-            0.36,
+            0.55,
+            0.85,
             1.0
           ],
           "fade": true,
@@ -87,17 +87,17 @@
           "layer": 6
         },
         "sindri.script": {
-          "source": "scripts/harrower.decay",
-          "script": "Harrower",
+          "source": "scripts/mirror.decay",
+          "script": "Mirror",
           "properties": {
-            "shot": "prefabs/enemy-bullet.prefab.json",
-            "core": "prefabs/core.prefab.json",
-            "drop_roll": "prefabs/drop-roll.prefab.json",
-            "death_burst": "prefabs/nova.prefab.json"
+            "shot": "prefabs/enemy-bullet.prefab",
+            "core": "prefabs/core.prefab",
+            "drop_roll": "prefabs/drop-roll.prefab",
+            "death_burst": "prefabs/nova.prefab"
           }
         },
         "sindri.sprite": {
-          "texture": "textures/harrower.png#body-0",
+          "texture": "textures/mirror.png#body-0",
           "tint": [
             1.0,
             1.0,

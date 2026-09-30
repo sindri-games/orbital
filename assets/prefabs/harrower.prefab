@@ -1,12 +1,12 @@
 {
   "format_version": 1,
   "metadata": {
-    "name": "Brood"
+    "name": "Harrower"
   },
   "entities": [
     {
-      "id": "brood",
-      "name": "Brood",
+      "id": "harrower",
+      "name": "Harrower",
       "transform_3d": {
         "position": [
           0.0,
@@ -77,9 +77,9 @@
           "lifetime": 1.05,
           "size": 0.16,
           "tint": [
-            0.72,
             1.0,
-            0.4,
+            0.61,
+            0.36,
             1.0
           ],
           "fade": true,
@@ -87,18 +87,17 @@
           "layer": 6
         },
         "sindri.script": {
-          "source": "scripts/brood.decay",
-          "script": "Brood",
+          "source": "scripts/harrower.decay",
+          "script": "Harrower",
           "properties": {
-            "shot": "prefabs/enemy-bullet.prefab.json",
-            "core": "prefabs/core.prefab.json",
-            "drop_roll": "prefabs/drop-roll.prefab.json",
-            "death_burst": "prefabs/nova.prefab.json",
-            "brood_spawn": "prefabs/brood-spawn.prefab.json"
+            "shot": "prefabs/enemy-bullet.prefab",
+            "core": "prefabs/core.prefab",
+            "drop_roll": "prefabs/drop-roll.prefab",
+            "death_burst": "prefabs/nova.prefab"
           }
         },
         "sindri.sprite": {
-          "texture": "textures/brood.png#body-0",
+          "texture": "textures/harrower.png#body-0",
           "tint": [
             1.0,
             1.0,

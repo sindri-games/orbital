@@ -47,11 +47,11 @@
           "source": "scripts/spine.decay",
           "script": "Spine",
           "properties": {
-            "shot": "prefabs/enemy-bullet.prefab.json",
-            "core": "prefabs/core.prefab.json",
-            "drop_roll": "prefabs/drop-roll.prefab.json",
-            "death_burst": "prefabs/nova.prefab.json",
-            "segment": "prefabs/spine-segment.prefab.json"
+            "shot": "prefabs/enemy-bullet.prefab",
+            "core": "prefabs/core.prefab",
+            "drop_roll": "prefabs/drop-roll.prefab",
+            "death_burst": "prefabs/nova.prefab",
+            "segment": "prefabs/spine-segment.prefab"
           }
         },
         "sindri.sprite": {
