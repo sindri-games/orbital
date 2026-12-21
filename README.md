@@ -86,6 +86,23 @@ cargo run --bin orbital-baked-capture -- title.png 1280 720 title
 Other captures include `hangar`, `archive`, `records`, `settings`, `pause`,
 `debrief`, `spectacle`, `lab` and `boss-0` through `boss-11`.
 
+The Sindri site's pictures of the game are taken this way. The ones that show
+Weave-styled screen UI come from the engine's `project-capture`, which plays the
+same session and stylesheets the browser runs through the steps after the size
+(`click:<entity>`, `key:<Key>`, `type:<text>`, `wheel:<entity>:<px>`,
+`set:<board>=<value>`, `wait:<seconds>`). From a Sindri checkout beside this
+one:
+
+```bash
+cargo run -p orbital-baked --bin orbital-baked-capture -- shots/orbital-baked-spectacle.png 1440 900 spectacle
+C="cargo run --release --manifest-path ../sindri-engine/Cargo.toml -p sindri-causeway --bin project-capture -- ."
+$C shots/orbital-baked-title.png 1440 900
+$C shots/orbital-baked-combat.png 1440 900 click:title-start wait:5
+$C shots/orbital-baked-upgrade.png 1440 900 click:title-start wait:3 set:cores=40 wait:1
+$C shots/orbital-baked-phone.png 390 844 click:title-start wait:5
+$C shots/orbital-baked-aegis.png 1440 900 set:rush_from=11 wait:0.1 click:title-rush wait:7
+```
+
 ## Development
 
 Orbital Last Stand is a [Sindri](https://github.com/vardirhq/sindri-engine)
