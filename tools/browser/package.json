@@ -1,0 +1,9 @@
+{
+  "name": "orbital-browser-check",
+  "private": true,
+  "type": "module",
+  "description": "Plays a whole Orbital run in a real browser against an exported build.",
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}

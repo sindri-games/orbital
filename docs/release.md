@@ -32,7 +32,7 @@ responsive interface on desktop, keyboard/controller and touch.
 - [x] Persistent mixer, reduced motion and reduced flash settings.
 - [x] Typed script checks, deterministic lifecycle/progression regressions.
 - [x] Native captures and real exported WebGPU review at desktop and HiDPI
-      touch phone sizes (the engine's `scripts/browser/orbital-complete.mjs`, run by this repository's CI).
+      touch phone sizes (`tools/browser/orbital-complete.mjs`, run by CI).
 - [ ] Hands-on review inside the editor's Play.
 
 Shared text saves are the first general engine gap found by this edition:

@@ -73,7 +73,7 @@ replay and save flows. `the_build_has_teeth` exercises module benefits, difficul
 all synergy recipes and an authored area attack. Existing tests exercise every
 boss, attack family, physics, upgrade pool and campaign progression.
 `the_ui_fits_every_screen` checks layout at laptop, desktop, portrait phone,
-landscape phone and tablet sizes. The engine's `scripts/browser/orbital-complete.mjs` runs the
+landscape phone and tablet sizes. `tools/browser/orbital-complete.mjs` runs the
 exported WebGPU game through desktop and HiDPI touch purchase-to-debrief flows
 and verifies persistence after reload.
 

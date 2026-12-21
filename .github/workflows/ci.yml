@@ -121,16 +121,16 @@ jobs:
           cp -R sindri-engine/crates/sindri-player/pkg/. "$RUNNER_TEMP/web/pkg/"
           test -s "$RUNNER_TEMP/web/index.html"
           test -s "$RUNNER_TEMP/web/pkg/sindri_player_bg.wasm"
-      # The engine's own browser check of a whole run: desktop and HiDPI touch,
-      # purchase to debrief, and the save surviving a reload.
+      # A whole run in a real browser: desktop and HiDPI touch, purchase to
+      # debrief, and the save surviving a reload.
       - name: Play a whole run in a real browser
         env:
           SINDRI_BASE_PATH: /orbital/
         run: |
-          npm install --prefix sindri-engine/scripts/browser
-          npx --prefix sindri-engine/scripts/browser playwright install-deps chromium
-          npx --prefix sindri-engine/scripts/browser playwright install chromium
-          node sindri-engine/scripts/browser/orbital-complete.mjs "$RUNNER_TEMP/web" "$RUNNER_TEMP/browser"
+          npm install --prefix tools/browser
+          npx --prefix tools/browser playwright install-deps chromium
+          npx --prefix tools/browser playwright install chromium
+          node tools/browser/orbital-complete.mjs "$RUNNER_TEMP/web" "$RUNNER_TEMP/browser"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
