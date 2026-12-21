@@ -1,10 +1,11 @@
 [package]
 name = "orbital-baked"
 description = "Orbital Last Stand, a complete space survival game authored in Decay"
-version.workspace = true
-edition.workspace = true
-rust-version.workspace = true
-license.workspace = true
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/sindri-games/orbital"
 publish = false
 
 # No game code. The game is its scene, its prefabs, and its Decay — a project,
@@ -15,26 +16,46 @@ publish = false
 [lib]
 path = "src/lib.rs"
 
+# The engine at the commit in .sindri-engine. Change both together:
+# python3 tools/pin_engine.py <commit>
 [dependencies]
-sindri-assets = { path = "../../crates/sindri-assets" }
-sindri-gpu = { path = "../../crates/sindri-gpu" }
-sindri-render = { path = "../../crates/sindri-render" }
-glam.workspace = true
+sindri-assets = { git = "https://github.com/vardirhq/sindri-engine", rev = "0dfee8dbd0165a58babf9c5b10c217c531f7f080" }
+sindri-gpu = { git = "https://github.com/vardirhq/sindri-engine", rev = "0dfee8dbd0165a58babf9c5b10c217c531f7f080" }
+sindri-render = { git = "https://github.com/vardirhq/sindri-engine", rev = "0dfee8dbd0165a58babf9c5b10c217c531f7f080" }
+glam = { version = "0.34", features = ["bytemuck"] }
 png = "0.18"
-pollster.workspace = true
-wgpu.workspace = true
-sindri-core = { path = "../../crates/sindri-core" }
-sindri-decay = { path = "../../crates/sindri-decay" }
-sindri-platform = { path = "../../crates/sindri-platform" }
-sindri-runtime = { path = "../../crates/sindri-runtime" }
-sindri-scene = { path = "../../crates/sindri-scene" }
-serde_json.workspace = true
+pollster = "1.0"
+wgpu = "30"
+sindri-core = { git = "https://github.com/vardirhq/sindri-engine", rev = "0dfee8dbd0165a58babf9c5b10c217c531f7f080" }
+sindri-decay = { git = "https://github.com/vardirhq/sindri-engine", rev = "0dfee8dbd0165a58babf9c5b10c217c531f7f080" }
+sindri-platform = { git = "https://github.com/vardirhq/sindri-engine", rev = "0dfee8dbd0165a58babf9c5b10c217c531f7f080" }
+sindri-runtime = { git = "https://github.com/vardirhq/sindri-engine", rev = "0dfee8dbd0165a58babf9c5b10c217c531f7f080" }
+sindri-scene = { git = "https://github.com/vardirhq/sindri-engine", rev = "0dfee8dbd0165a58babf9c5b10c217c531f7f080" }
+serde_json = "1"
 
 [[bin]]
 name = "orbital-baked-capture"
 path = "src/bin/capture.rs"
 
 [dev-dependencies]
-sindri-export = { path = "../../crates/sindri-export" }
-sindri-weave = { path = "../../crates/sindri-weave" }
-weave = { path = "../../weave/crates/weave" }
+sindri-export = { git = "https://github.com/vardirhq/sindri-engine", rev = "0dfee8dbd0165a58babf9c5b10c217c531f7f080" }
+sindri-weave = { git = "https://github.com/vardirhq/sindri-engine", rev = "0dfee8dbd0165a58babf9c5b10c217c531f7f080" }
+weave = { git = "https://github.com/vardirhq/sindri-engine", rev = "0dfee8dbd0165a58babf9c5b10c217c531f7f080" }
+
+[workspace]
+
+# As in the engine: tests simulate many frames, so dependencies are optimised.
+[profile.test.package."*"]
+opt-level = 2
+debug = false
+
+[profile.test]
+opt-level = 1
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+[profile.dev]
+debug = "line-tables-only"
