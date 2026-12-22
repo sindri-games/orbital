@@ -95,7 +95,7 @@ one:
 
 ```bash
 cargo run -p orbital-baked --bin orbital-baked-capture -- shots/orbital-baked-spectacle.png 1440 900 spectacle
-C="cargo run --release --manifest-path ../sindri-engine/Cargo.toml -p sindri-causeway --bin project-capture -- ."
+C="cargo run --release --manifest-path ../sindri-engine/Cargo.toml -p sindri-capture --bin project-capture -- ."
 $C shots/orbital-baked-title.png 1440 900
 $C shots/orbital-baked-combat.png 1440 900 click:title-start wait:5
 $C shots/orbital-baked-upgrade.png 1440 900 click:title-start wait:3 set:cores=40 wait:1
