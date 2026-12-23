@@ -48,7 +48,7 @@ try {
       fetched.add(new URL(response.url()).pathname.split('/').at(-1));
     });
     await page.addInitScript(({ key }) => {
-      if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ version: 1, values: { credits: 100 } }));
+      if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ version: 1, values: { credits: 150 } }));
       window.orbitalAudio = 0;
       const start = AudioBufferSourceNode.prototype.start;
       AudioBufferSourceNode.prototype.start = function (...args) { window.orbitalAudio++; return start.apply(this, args); };
@@ -91,7 +91,7 @@ try {
     console.log(`${phone ? 'phone' : 'desktop'} ready`);
     await shot('title');
     // The real field and text-save API, then a real settings interaction.
-    await click(at(-44, -32), mobile(0, 3));
+    await click(at(37, -36), mobile(0, 6));
     await page.waitForFunction(() => document.activeElement?.tagName === 'TEXTAREA', null, { polling: 100, timeout: 60000 });
     await page.keyboard.insertText('Nova-é7');
     await saved('callsign', 'Nova-é7');
@@ -102,7 +102,7 @@ try {
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => document.activeElement?.tagName !== 'TEXTAREA', null, { polling: 100, timeout: 60000 });
     await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
-    await click(at(56, -31), mobile(30.6, -39));
+    await click(at(-28.7, -27.2), mobile(33, -30.6));
     await click(at(34, 16), mobile(0, 0));
     await saved('reduced_motion', true);
     // Move Music to 35%, through the pointer/touch slider hit area.
@@ -110,20 +110,26 @@ try {
     await page.waitForFunction(({ key }) => Math.abs(JSON.parse(localStorage.getItem(key)).values.volume_music - 0.35) < 0.01, { key: saveKey }, { polling: 100, timeout: 60000 });
     await shot('settings');
     // Unlock a sidegrade from a known starting wallet. Equipping twice is free.
-    await click(at(-54, 29), mobile(-33, 32));
+    await click(at(-58, 29), mobile(-35.2, 32));
     await click(at(-49, -29), mobile(-11, -5));
     await click(at(31, -27), mobile(0, -35.5));
     await saved('ship_1', true);
     await saved('selected_ship', 1);
-    assert.equal(await value('credits'), 20);
+    assert.equal(await value('credits'), 70);
     await shot('hangar');
-    await click(at(0, -38), mobile(0, -41));
-    await click(at(43, 24), mobile(0, -5));
+    // And a refit, which every hull carries from then on.
+    await click(at(-29, 29), mobile(-17.6, 32));
+    await click(at(-50, 11), mobile(0, 22.6));
+    await saved('refit_0', 1);
+    assert.equal(await value('credits'), 20);
+    await shot('refits');
+    await click(at(0, -38), mobile(0, -42));
+    await click(at(-51, -1), mobile(0, -2.6));
     await page.waitForTimeout(1500);
-    if (phone) await click([0, 0], [viewport.width - 150, viewport.height - 0.35 * viewport.width]);
+    if (phone) await click([0, 0], [240, 754]);
     else await page.keyboard.press('Shift');
     await shot('combat');
-    await click([viewport.width - 72, viewport.height - 44], [viewport.width - 50, viewport.height - 0.35 * viewport.width]);
+    await click([1208, 676], [340, 754]);
     await shot('pause');
     // Settings opened from pause return to pause, with underlying controls hidden.
     await click(at(-31, 9), mobile(0, -40));
@@ -133,8 +139,8 @@ try {
     const record = await value('record_0');
     assert(record.includes('LOST'), 'abandoning settles a real lost sortie');
     await shot('debrief');
-    await click(at(-31, -24), mobile(0, -36.4));
-    await click(at(30, -31), mobile(10.2, -39));
+    await click(at(-31, -27.6), mobile(0, -40.4));
+    await click(at(-43.6, -27.2), mobile(11, -30.6));
     await shot('flight-log');
     // Counted before the reload: a fresh page has had no gesture to unlock audio.
     assert(await page.evaluate(() => window.orbitalAudio) >= 3, 'the composed score starts through Web Audio');
@@ -145,11 +151,11 @@ try {
     assert.equal(await value('selected_ship'), 1);
     assert.equal(await value('record_0'), record);
     assert.equal(await value('reduced_motion'), true);
-    for (const asset of ['orbital-key-art.png', 'fleet-1.png', 'flight-manual.profile', 'briefing.ogg', 'corridor.ogg', 'last-signal.ogg', 'burst.wav']) {
+    for (const asset of ['cosmos.wgsl', 'fleet-1.png', 'flight-manual.profile', 'briefing.ogg', 'corridor.ogg', 'last-signal.ogg', 'burst.wav', 'corridor-drive.ogg', 'last-signal-fire.ogg', 'surge.wav', 'service-record.profile']) {
       assert(fetched.has(asset), `browser fetched ${asset}`);
     }
     assert.deepEqual(errors, [], `browser errors: ${errors.join(' | ')}`);
-    console.log(`Orbital ${phone ? 'HiDPI touch' : 'desktop'}: pilot, settings, purchase/equip, burst, pause, debrief, flight log and reload passed`);
+    console.log(`Orbital ${phone ? 'HiDPI touch' : 'desktop'}: pilot, settings, purchase/equip, refit, burst, pause, debrief, flight log and reload passed`);
     await context.close();
   }
 } finally {

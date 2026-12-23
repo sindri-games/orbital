@@ -1,0 +1,101 @@
+// The chain. Every kill adds a link and holds the window open a little
+// longer; letting it close loses the lot. Its tiers multiply score, sweeten
+// salvage, and fill the surge faster, so the safe way to fly is never quite
+// the best one.
+script Combo {
+    var tier: number = 0.0;
+    var graze_voice: number = 0.0;
+
+    fn update(dt: number) {
+        this.graze_voice = max(0.0, this.graze_voice - dt);
+        if Game.player_reset > 0.0 || Game.run_state == 0.0 { clear(); return; }
+        if Game.run_state != 1.0 || Game.chain <= 0.0 { return; }
+        // A boss gives nothing to kill for a while, so its fight holds the
+        // chain at a third of the pace.
+        var pace: number = 1.0;
+        if Game.boss_hp > 0.0 { pace = 0.34; }
+        Game.chain_left -= dt * pace;
+        if Game.chain_left > 0.0 { return; }
+        if this.tier >= 2.0 {
+            Callout.emit("CHAIN LOST / " + Game.chain, 1.0);
+            Audio.play("audio/chain-lost.wav", 0.4);
+        }
+        clear();
+    }
+
+    fn clear() {
+        this.tier = 0.0;
+        Game.chain = 0.0;
+        Game.chain_left = 0.0;
+        Game.chain_mult = 1.0;
+    }
+
+    on Kill(x, y, power, elite, r, g, b) {
+        if Game.lab_active > 0.0 || !flying() { return; }
+        Game.chain += 1.0;
+        if elite > 0.0 { Game.chain += 4.0; }
+        Game.chain_best = max(Game.chain_best, Game.chain);
+        Game.chain_window = max(1.7, 3.0 - this.tier * 0.2);
+        Game.chain_left = Game.chain_window;
+        charge(0.0085 + elite * 0.05);
+        let now = chain_tier(Game.chain);
+        if now > this.tier {
+            this.tier = now;
+            Game.chain_mult = chain_multiplier(now);
+            charge(0.06);
+            Callout.emit(chain_name(now) + "  x" + Game.chain_mult, 2.0);
+            Audio.play("audio/chain-" + min(5.0, now) + ".wav", 0.55);
+            // Every tier past the second pays out on the spot.
+            if now >= 3.0 { Game.cache_owed += 1.0; Game.cache_x = x; Game.cache_y = y; }
+        }
+    }
+
+    on BossDown(x, y, kind) {
+        Game.chain_left = max(Game.chain_left, 4.0);
+        charge(0.4);
+    }
+
+    on Graze(x, y) {
+        Game.grazes += 1.0;
+        Game.score += 5.0 * Game.chain_mult;
+        if Game.chain > 0.0 { Game.chain_left = min(Game.chain_window, Game.chain_left + 0.25); }
+        charge(0.012);
+        if this.graze_voice <= 0.0 { this.graze_voice = 0.05; Audio.play("audio/graze.wav", 0.22); }
+    }
+
+    fn charge(share: number) {
+        if Game.ultimate_left > 0.0 { return; }
+        let was = Game.surge;
+        Game.surge = min(1.0, was + share * Game.surge_gain * (1.0 + this.tier * 0.10));
+        if was < 1.0 && Game.surge >= 1.0 {
+            Callout.emit(surge_name(Game.ship) + " READY", 2.0);
+            Audio.play("audio/surge-ready.wav", 0.6);
+        }
+    }
+}
+
+shared fn chain_tier(links: number) -> number {
+    if links >= 600.0 { return 7.0; }
+    if links >= 350.0 { return 6.0; }
+    if links >= 200.0 { return 5.0; }
+    if links >= 110.0 { return 4.0; }
+    if links >= 60.0 { return 3.0; }
+    if links >= 30.0 { return 2.0; }
+    if links >= 12.0 { return 1.0; }
+    return 0.0;
+}
+
+shared fn chain_multiplier(tier: number) -> number {
+    if tier <= 4.0 { return 1.0 + tier * 0.5; }
+    return tier - 1.0;
+}
+
+shared fn chain_name(tier: number) -> String {
+    if tier == 1.0 { return "KINDLED"; }
+    if tier == 2.0 { return "BURNING"; }
+    if tier == 3.0 { return "INCANDESCENT"; }
+    if tier == 4.0 { return "CORONA"; }
+    if tier == 5.0 { return "FLARE STAR"; }
+    if tier == 6.0 { return "SUPERNOVA"; }
+    return "HEAT DEATH";
+}

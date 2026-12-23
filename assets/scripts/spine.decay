@@ -92,6 +92,7 @@ script Spine {
             Physics.set_velocity(this.entity, 0.0, 0.0);
             return;
         }
+        this.hazard_damage += World.take_signal("hazard_damage");
         if this.hazard_damage > 0.0 {
             this.hp -= this.hazard_damage;
             this.hazard_damage = 0.0;
@@ -104,6 +105,7 @@ script Spine {
         update_phase();
         grid_move(player, dt);
         receive_hits(player);
+        dress_boss(this.entity, 0.0);
         Game.boss_hp = max(this.hp, 0.0);
         if this.hp <= 0.0 { die(); }
     }
@@ -116,12 +118,13 @@ script Spine {
 
         if this.phase != this.previous_phase {
             this.previous_phase = this.phase;
+            BossPhase.emit(this.transform.position.x, this.transform.position.y);
             Effects.burst(this.entity);
             flight_impact(0.35);
             Audio.play("audio/boss.wav", 0.5);
-            // The hull sheds sides as its plates go: ten, then eight, then five.
-            if this.phase == 2.0 { this.shape.count = 8.0; }
-            if this.phase == 3.0 { this.shape.count = 5.0; }
+            // The skull sheds horns as its plates go: ten, then eight, then five.
+            if this.phase == 2.0 { this.sprite.shader_params.w = 8.0; }
+            if this.phase == 3.0 { this.sprite.shader_params.w = 5.0; }
         }
     }
 
@@ -221,6 +224,7 @@ script Spine {
     }
 
     fn die() {
+        BossDown.emit(this.transform.position.x, this.transform.position.y, this.sprite.shader_params.x);
         for part in World.with_tag("spine_segment") {
             if World.exists(part) { Effects.burst(part); World.despawn(part); }
         }

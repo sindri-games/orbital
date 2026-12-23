@@ -40,16 +40,28 @@ script Result {
         if Game.victory > 0.0 { Ui.set_text(World.find("ResultTitle"), "EVACUATION COMPLETE"); }
         else { Ui.set_text(World.find("ResultTitle"), "SIGNAL LOST / SORTIE COMPLETE"); }
         if Game.mode == 1.0 && Game.victory > 0.0 { Ui.set_text(World.find("ResultTitle"), "GAUNTLET COMPLETE / ALL TWELVE"); }
-        Ui.set_text(World.find("ResultReward"), "+" + floor(Game.credits_earned) + " SALVAGE  /  " + floor(Game.commendations_earned) + " COMMENDATIONS\n" + ship_name(Game.ship) + "  /  " + difficulty_name(Game.run_difficulty));
-        Ui.set_number(this.score, Game.score);
+        Ui.set_text(World.find("ResultReward"), "+" + floor(Game.credits_earned) + " SALVAGE" + extra() + "\n" + ship_name(Game.ship) + "  /  " + difficulty_name(Game.run_difficulty));
+        World.set_active(World.find("ResultHold"), Game.victory > 0.0 && Game.mode == 0.0);
+        Ui.set_number(World.find("ResultChain"), floor(Game.chain_best));
+        Ui.set_number(World.find("ResultGrazes"), floor(Game.grazes));
+        Ui.set_class(World.find("ResultTitle"), "kicker-won", Game.victory > 0.0 || Game.overtime > 0.0);
+        if Game.overtime > 0.0 { Ui.set_text(World.find("ResultTitle"), "THE CORRIDOR HELD  /  +" + clock_text(Game.elapsed - 600.0) + " OVERTIME"); }
+        Ui.set_number(this.score, floor(Game.score));
         Ui.set_number(this.kills, Game.kills);
-        Ui.set_number(this.best, Save.number("best_score", 0.0));
+        Ui.set_number(this.best, floor(Save.number("best_score", 0.0)));
         Ui.set_text(this.survived, clock_text(Game.elapsed));
         Ui.set_number(this.level, Game.level);
         Ui.set_text(this.sector, sector_name(Game.sector));
         let name = Ui.input_text(World.find("TitleCallsign"));
         if name == "" { Ui.set_text(this.pilot, "UNNAMED PILOT"); }
         else { Ui.set_text(this.pilot, "PILOT  /  " + name); }
+    }
+
+    fn extra() -> String {
+        var words: String = "";
+        if Game.contract_credit > 0.0 { words += "  /  +" + floor(Game.contract_credit) + " FROM CONTRACTS"; }
+        if Game.commendations_earned > 0.0 { words += "  /  " + floor(Game.commendations_earned) + " COMMENDATIONS"; }
+        return words;
     }
 
     fn sector_name(sector: number) -> String {

@@ -33,8 +33,10 @@ fn stylesheet() -> Stylesheet {
         "ui/theme.weave",
         "ui/hud.weave",
         "ui/overlays.weave",
-        "ui/screens.weave",
+        "ui/title.weave",
+        "ui/modules.weave",
         "ui/port.weave",
+        "ui/responsive.weave",
     ] {
         let text = std::fs::read_to_string(format!("{root}{id}")).expect("stylesheet reads");
         sources.insert(id.to_owned(), text);
@@ -69,7 +71,13 @@ impl Shown {
                 other != screen && !(screen.starts_with("port-page-") && other == "port");
         }
         if screen.starts_with("port-page-") {
-            for page in ["port-page-1", "port-page-2", "port-page-3", "port-page-4"] {
+            for page in [
+                "port-page-1",
+                "port-page-2",
+                "port-page-3",
+                "port-page-4",
+                "port-page-5",
+            ] {
                 let entity = id(&world, page);
                 world.get_mut(entity).unwrap().disabled = page != screen;
             }
@@ -165,6 +173,8 @@ fn controls(screen: &str) -> (&'static str, Vec<(&'static str, Option<&'static s
             vec![
                 ("result-again", Some("result-again-text")),
                 ("result-rush", Some("result-rush-text")),
+                ("result-hold", Some("result-hold-text")),
+                ("result-graze-row", Some("result-graze-row-value")),
                 ("result-best-row", Some("result-best")),
                 ("result-sector-row", Some("result-sector-row-value")),
             ],
@@ -237,6 +247,7 @@ fn every_action_is_big_enough_to_press() {
         ("pause", "pause-quit"),
         ("result", "result-again"),
         ("result", "result-rush"),
+        ("result", "result-hold"),
     ];
     for (width, height, device) in VIEWPORTS {
         let least = if width < height { 44.0 } else { 20.0 };
@@ -263,8 +274,6 @@ fn the_hud_panels_are_apart_and_hold_their_meters() {
         for (reading, panel) in [
             ("hud-hp", "hud-vitals-back"),
             ("hud-hp-back", "hud-vitals-back"),
-            ("hud-cores", "hud-vitals-back"),
-            ("hud-cores-back", "hud-vitals-back"),
         ] {
             let (inner, outer) = (shown.rect(reading), shown.rect(panel));
             assert!(
@@ -277,6 +286,7 @@ fn the_hud_panels_are_apart_and_hold_their_meters() {
             "hud-clock-back",
             "hud-stats-back",
             "hud-vitals-back",
+            "flight-surge",
             "flight-dash",
             "flight-pause",
         ];
@@ -334,9 +344,27 @@ fn mission_control_pages_keep_every_hit_target_visible_and_separate() {
                     "port-settings-back",
                 ],
             ),
+            (
+                "port-page-5",
+                vec![
+                    "refit-0",
+                    "refit-1",
+                    "refit-2",
+                    "refit-3",
+                    "refit-4",
+                    "refit-5",
+                    "port-back",
+                ],
+            ),
         ] {
             let shown = Shown::of(page, width, height);
-            let mut controls = vec!["port-tab-1", "port-tab-2", "port-tab-3", "port-tab-4"];
+            let mut controls = vec![
+                "port-tab-1",
+                "port-tab-2",
+                "port-tab-3",
+                "port-tab-4",
+                "port-tab-5",
+            ];
             controls.extend(extra);
             let panel = shown.rect("port-panel");
             for (index, name) in controls.iter().enumerate() {

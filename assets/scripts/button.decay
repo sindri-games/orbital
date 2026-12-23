@@ -7,6 +7,7 @@ script Button {
     /// Which board value to set, chosen by the scene:
     ///   0  start a run          2  resume from pause
     ///   1  quit to the title    3  give up
+    ///   6  fly again             7  hold on into overtime
     ///   4  start a boss rush    5  cycle which boss the rush opens on
     @export let action: number = 0.0;
 
@@ -25,6 +26,8 @@ script Button {
             Game.run_state = 1.0;
         } else if this.action == 6.0 {
             Game.request_start = 1.0;
+        } else if this.action == 7.0 {
+            Game.request_overtime = 1.0;
         } else if this.action == 4.0 {
             Game.mode = 1.0;
             Game.request_start = 1.0;

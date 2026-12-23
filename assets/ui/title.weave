@@ -1,0 +1,74 @@
+/* The title. Nothing is boxed: the sky is the picture. The pick list is the
+   roster a gauntlet can open on. */
+
+.picker:open { background: #1a1511; border-color: #ffb347; }
+.picker:open .action-ghost-label { color: #ffb347; }
+.pick-list {
+    width: 100%; height: 30vh; x: 0px; y: -18.6vh; padding: 0.6vh; gap: 0.4vh; background: #0b0b10;
+    border-color: #ffb347; border-width: 1px; border-radius: 10px;
+    box-shadow: 0px 14px 32px #000000c0;
+}
+.pick-option { width: 100%; height: 4.4vh; flex-shrink: 0; background: transparent; border-radius: 6px; }
+.pick-option:hover, .pick-option:focus { background: #2a1d11; }
+.pick-option:checked { background: #3a2410; }
+.pick-option-label {
+    width: 90%; height: 2.6vh; font-size: 1.9vh; line-height: 2.3vh; letter-spacing: 0.3vh;
+    color: #b3a898; text-align: start;
+}
+.pick-option:checked .pick-option-label { color: #ffb347; }
+.title-divider { width: 0px; height: 0px; x: 0px; y: 2vh; background: #3a3029; }
+.title-difficulty .port-button-label { font-size: 1.8vh; }
+.title-panel {
+    width: 168vh; max-width: 98vw; height: 94vh; y: 0px; background: transparent; border-width: 0px;
+    border-color: transparent; box-shadow: 0px 0px 0px transparent;
+}
+.launch-panel {
+    width: 0px; height: 0px; x: 43vh; y: 0px; background: transparent; border-color: #3a3029;
+    border-width: 0px; border-radius: 10px;
+}
+.title-edition { width: 60vh; height: 2.6vh; x: -50vh; y: 42vh; font-size: 1.8vh; color: #ffb347; letter-spacing: 0.7vh; }
+.title-wordmark {
+    width: 78vh; height: 26vh; x: -41vh; y: 27vh; font-weight: 700; font-size: 12vh;
+    line-height: 11.4vh; letter-spacing: 0.1vh; text-align: start; color: #fff4e4;
+}
+.title-story {
+    width: 60vh; height: 7vh; x: -50vh; y: 10vh; font-size: 2.3vh; line-height: 3.2vh;
+    color: #d8cbb8; text-align: start;
+}
+.title-start { width: 58vh; height: 11vh; x: -51vh; y: -1vh; border-radius: 4px; }
+.title-start-label { height: 4.6vh; y: 1.6vh; font-size: 4.2vh; line-height: 4.6vh; letter-spacing: 1.6vh; }
+.title-start-sub {
+    width: 100%; height: 2.6vh; y: -3vh; font-size: 1.5vh; line-height: 2.2vh; color: #5a3405;
+    text-align: center; letter-spacing: 0.3vh;
+}
+.title-rush { width: 28.3vh; height: 6.6vh; x: -65.85vh; y: -11.4vh; }
+.title-pick { width: 28.3vh; height: 6.6vh; x: -36.15vh; y: -11.4vh; }
+.title-rush .action-label { font-size: 1.9vh; line-height: 2.3vh; height: 2.6vh; }
+.title-pick .action-label { font-size: 1.6vh; line-height: 2vh; height: 2.4vh; }
+.title-difficulty { width: 58vh; height: 6.6vh; x: -51vh; y: -19.4vh; }
+.title-hangar { width: 13.45vh; height: 6vh; x: -73.27vh; y: -27.2vh; }
+.title-archive { width: 13.45vh; height: 6vh; x: -58.42vh; y: -27.2vh; }
+.title-records { width: 13.45vh; height: 6vh; x: -43.57vh; y: -27.2vh; }
+.title-settings { width: 13.45vh; height: 6vh; x: -28.73vh; y: -27.2vh; }
+.title-hangar .port-button-label, .title-archive .port-button-label, .title-records .port-button-label, .title-settings .port-button-label {
+    font-size: 1.7vh; letter-spacing: 0px;
+}
+.title-hint {
+    width: 60vh; height: 2.4vh; x: -50vh; y: -40vh; font-size: 1.6vh; line-height: 2.2vh;
+    color: #b3a898; text-align: start; letter-spacing: 0.15vh;
+}
+.title-fleet { width: 56vh; height: 2.6vh; x: 52vh; y: 42vh; font-size: 1.8vh; text-align: end; }
+.title-best {
+    width: 56vh; height: 3vh; x: 52vh; y: 38vh; font-size: 2.2vh; line-height: 3vh;
+    letter-spacing: 0.5vh; color: #fff4e4; text-align: end;
+}
+.title-launch-label { width: 56vh; height: 2.4vh; x: 52vh; y: -13.6vh; font-size: 1.6vh; text-align: end; }
+.title-contracts {
+    width: 56vh; height: 11vh; x: 52vh; y: -21vh; font-size: 2vh; line-height: 3.2vh;
+    color: #fff4e4; text-align: end;
+}
+.title-pilot-label { width: 30vh; height: 1vh; x: 52vh; y: -30vh; font-size: 1px; line-height: 1px; color: transparent; }
+.title-callsign { width: 30vh; height: 6vh; x: 37vh; y: -36vh; }
+.title-compact { width: 26vh; height: 6vh; x: 67vh; y: -36vh; }
+.title-compact .switch-label { font-size: 1.5vh; letter-spacing: 0.1vh; }
+.title-notice { width: 56vh; height: 6vh; x: 52vh; y: 31vh; font-size: 1.9vh; line-height: 2.6vh; color: #fda4af; text-align: end; }

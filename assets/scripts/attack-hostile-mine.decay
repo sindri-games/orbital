@@ -14,7 +14,6 @@ script HostileMine {
     fn update(dt: number) {
         if Game.run_state != 1.0 { return; }
         this.age += dt;
-        this.transform.rotation_z += dt * 1.7;
 
         if World.take_signal("detonate") > 0.0 {
             detonate();
@@ -33,10 +32,7 @@ script HostileMine {
         if this.countdown >= 0.0 {
             this.countdown -= dt;
             let urgency = 1.0 - max(0.0, this.countdown) / max(0.01, this.fuse);
-            let pulse = 1.0 + sin(this.age * (10.0 + urgency * 18.0)) * (0.08 + urgency * 0.12);
-            this.transform.scale.x = pulse;
-            this.transform.scale.y = pulse;
-            this.shape.stroke.a = 0.65 + urgency * 0.35;
+            this.sprite.shader_params.x = urgency;
             if this.countdown <= 0.0 { detonate(); return; }
         }
 
@@ -60,6 +56,7 @@ script HostileMine {
         this.transform.scale.x = this.blast_radius * 2.0;
         this.transform.scale.y = this.blast_radius * 2.0;
         Effects.burst(this.entity);
+        Boom.emit(this.transform.position.x, this.transform.position.y, this.blast_radius * 2.27, 1.0, 0.36, 0.10);
         flight_impact(0.38);
         Audio.play("audio/boss.wav", 0.32);
         World.despawn(this.entity);

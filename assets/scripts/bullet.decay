@@ -8,6 +8,8 @@ script Bullet {
     @export let dir_y: number = 1.0;
     @export let damage: number = 1.0;
     @export let pierce: number = 0.0;
+    // Finds its own nearest target rather than following the ship's.
+    @export let seeks_own: number = 0.0;
     @export let missile: number = 0.0;
     @export let arc: number = 0.0;
     @export let nova: number = 0.0;
@@ -36,6 +38,11 @@ script Bullet {
     var base_x: number = 1.0;
     var base_y: number = 1.0;
     var visual_style: number = 0.0;
+    var held: bool = false;
+    var held_x: number = 0.0;
+    var held_y: number = 0.0;
+    var prey: Entity = null;
+    var prey_clock: number = 0.0;
 
     fn start() {
         this.heading_x = this.dir_x;
@@ -58,8 +65,25 @@ script Bullet {
     fn update(dt: number) {
         if this.retiring { World.despawn(this.entity); return; }
         if Game.run_state != 1.0 {
+            // Gravity bends a round, so it is what it was doing that has to be
+            // kept while the field is still, not the way it was fired.
+            if !this.held {
+                this.held = true;
+                this.held_x = Physics.velocity_x(this.entity);
+                this.held_y = Physics.velocity_y(this.entity);
+            }
             Physics.set_velocity(this.entity, 0.0, 0.0);
             return;
+        }
+        if this.held {
+            this.held = false;
+            if this.companion_kind <= 0.0 {
+                if abs(this.held_x) + abs(this.held_y) < 0.001 {
+                    this.held_x = this.heading_x * this.speed;
+                    this.held_y = this.heading_y * this.speed;
+                }
+                Physics.set_velocity(this.entity, this.held_x, this.held_y);
+            }
         }
         if this.companion_kind > 0.0 {
             update_companion(dt);
@@ -103,28 +127,44 @@ script Bullet {
         else if this.arc > 0.0 { this.visual_style = 3.0; }
         else if this.missile > 0.0 { this.visual_style = 4.0; }
         else { this.visual_style = 0.0; }
+        if this.visual_style == 1.0 { dye(0.52, 0.96, 1.0); }
+        else if this.visual_style == 2.0 { dye(0.68, 0.40, 1.0); }
+        else if this.visual_style == 3.0 { dye(0.28, 0.60, 1.0); }
+        else if this.visual_style == 4.0 { dye(0.32, 1.0, 0.58); }
+        else { dye(0.24, 0.80, 1.0); }
+        this.sprite.shader_params.x = this.visual_style;
+        this.sprite.shader_params.z = this.crit_hit;
+        this.transform.rotation_z = atan2(this.heading_y, this.heading_x);
     }
 
+    fn dye(r: number, g: number, b: number) {
+        this.sprite.tint.r = r; this.sprite.tint.g = g; this.sprite.tint.b = b;
+        this.sprite.shader_params.y = Random.range(0.0, 6.2831853);
+    }
+
+    // A plain round draws its own tail. What a module did to it also sheds
+    // sparks, which is how an upgrade is seen before it is read.
     fn choose_trail() {
         if this.visual_style == 1.0 || this.companion_kind == 4.0 { this.trail = World.find("TrailCyan"); }
         else if this.visual_style == 2.0 || this.companion_kind == 3.0 { this.trail = World.find("TrailMagenta"); }
         else if this.visual_style == 3.0 || this.companion_kind == 5.0 { this.trail = World.find("TrailGold"); }
-        else { this.trail = World.find("TrailMint"); }
+        else if this.visual_style == 4.0 { this.trail = World.find("TrailMint"); }
+        else { this.trail = null; }
     }
 
     fn animate_visual(dt: number) {
-        this.transform.rotation_z += dt * (4.0 + this.visual_style * 1.2);
-        let pulse = 1.0 + sin(this.age * 18.0) * 0.16;
-        this.transform.scale.x = this.base_x * pulse;
-        this.transform.scale.y = this.base_y * pulse;
+        if this.companion_kind > 0.0 { return; }
+        // Along the way it is really going, which a gravity well may have bent.
+        let vx = Physics.velocity_x(this.entity);
+        let vy = Physics.velocity_y(this.entity);
+        if abs(vx) + abs(vy) > 0.01 { this.transform.rotation_z = atan2(vy, vx); }
     }
 
     fn leave_trail(dt: number) {
         if this.trail == null { return; }
         this.trail_clock -= dt;
         if this.trail_clock > 0.0 { return; }
-        this.trail_clock = 0.025;
-        if this.companion_kind > 0.0 { this.trail_clock = 0.035; }
+        this.trail_clock = 0.05;
         Effects.burst_at(this.trail, this.transform.position.x, this.transform.position.y);
     }
 
@@ -136,7 +176,7 @@ script Bullet {
         var end_size: number = 1.05;
         if this.crit_hit > 0.0 { end_size = 1.75; }
         World.set_property(flash, "end_size", end_size);
-        World.set_property(flash, "spin", 4.0 + this.visual_style);
+        World.set_property(flash, "duration", 0.24);
     }
 
     // The number pops where the shot landed. Shown at ten times the stored
@@ -150,9 +190,21 @@ script Bullet {
     }
 
     fn seek(dt: number) {
-        if Game.target_live <= 0.0 { return; }
-        let to_x = Game.target_x - this.transform.position.x;
-        let to_y = Game.target_y - this.transform.position.y;
+        var goal_x = Game.target_x;
+        var goal_y = Game.target_y;
+        if this.seeks_own > 0.0 {
+            this.prey_clock -= dt;
+            if this.prey == null || !World.exists(this.prey) || this.prey_clock <= 0.0 {
+                this.prey_clock = 0.25;
+                this.prey = World.nearest("enemy", this.transform.world_position);
+            }
+            let prey = this.prey;
+            if prey == null { return; }
+            goal_x = prey.transform.position.x;
+            goal_y = prey.transform.position.y;
+        } else if Game.target_live <= 0.0 { return; }
+        let to_x = goal_x - this.transform.position.x;
+        let to_y = goal_y - this.transform.position.y;
         let far = sqrt(to_x * to_x + to_y * to_y);
         if far <= 0.0001 { return; }
         let desired_x = to_x / far;
@@ -242,20 +294,18 @@ script Bullet {
     }
 
     fn setup_companion_visual() {
-        this.transform.scale.x *= 0.72;
-        this.transform.scale.y *= 0.72;
-        if this.companion_kind == 1.0 { set_shape(4.0, 1.0, 0.42, 0.45); }
-        else if this.companion_kind == 2.0 { set_shape(6.0, 0.48, 0.92, 1.0); }
-        else if this.companion_kind == 3.0 { set_shape(5.0, 1.0, 0.55, 0.28); }
-        else if this.companion_kind == 4.0 { set_shape(4.0, 0.72, 0.45, 1.0); }
-        else if this.companion_kind == 5.0 { set_shape(3.0, 0.55, 1.0, 0.82); }
-        else { set_shape(7.0, 1.0, 0.82, 0.32); }
-    }
-
-    fn set_shape(sides: number, r: number, g: number, b: number) {
-        this.shape.count = sides;
-        this.shape.fill.r = r; this.shape.fill.g = g; this.shape.fill.b = b; this.shape.fill.a = 0.65;
-        this.shape.stroke.r = min(1.0, r + 0.2); this.shape.stroke.g = min(1.0, g + 0.2); this.shape.stroke.b = min(1.0, b + 0.2);
+        this.sprite.shader_params.w = 1.0;
+        this.sprite.shader_params.y = this.companion_slot * 1.3;
+        if this.companion_kind == 1.0 { dye(0.62, 0.96, 1.0); }
+        else if this.companion_kind == 2.0 { dye(0.22, 0.62, 1.0); }
+        else if this.companion_kind == 3.0 { dye(1.0, 0.62, 0.20); }
+        else if this.companion_kind == 4.0 { dye(0.66, 0.40, 1.0); }
+        else if this.companion_kind == 5.0 { dye(0.36, 1.0, 0.66); }
+        else {
+            dye(1.0, 0.86, 0.46);
+            this.transform.scale.x *= 1.7;
+            this.transform.scale.y *= 1.7;
+        }
     }
 
     fn update_companion(dt: number) {

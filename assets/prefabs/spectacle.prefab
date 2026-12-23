@@ -1,14 +1,29 @@
 {
   "format_version": 1,
-  "metadata": { "name": "Spectacle" },
+  "metadata": {
+    "name": "Spectacle"
+  },
   "entities": [
     {
       "id": "spectacle",
       "name": "Spectacle",
       "transform_3d": {
-        "position": [0.0, 0.0, 0.0],
-        "rotation": [0.0, 0.0, 0.0, 1.0],
-        "scale": [1.0, 1.0, 1.0]
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
       },
       "components": {
         "sindri.script": {
@@ -22,19 +37,27 @@
             "style": 0.0
           }
         },
-        "sindri.shape": {
-          "kind": "ellipse",
-          "count": 6.0,
-          "fill": [0.34, 1.0, 0.72, 0.2],
-          "stroke": [0.34, 1.0, 0.72, 1.0],
-          "stroke_width": 0.08,
-          "corner_radius": 0.0,
-          "dashes": 5.0,
-          "dash_duty": 0.5,
-          "sweep_start": 0.0,
-          "sweep_turns": 1.0,
-          "blend": "add",
-          "layer": 8
+        "sindri.sprite": {
+          "texture": "textures/white.png",
+          "shader": "shaders/blast.wgsl",
+          "shader_params": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "size": [
+            1.0,
+            1.0
+          ],
+          "tint": [
+            0.4,
+            0.9,
+            1.0,
+            1.0
+          ],
+          "layer": 8,
+          "unlit": true
         }
       }
     }

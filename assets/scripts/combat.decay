@@ -1,0 +1,49 @@
+// What happens in a fight that more than one script cares about. Whoever it
+// happens to says so once; the effects, the chain and the director listen.
+
+// Something died at x, y in this colour. `power` is about how big it was.
+event Kill(x: number, y: number, power: number, elite: number, r: number, g: number, b: number);
+event BossDown(x: number, y: number, kind: number);
+event BossPhase(x: number, y: number);
+// A hostile round went past close enough to feel.
+event Graze(x: number, y: number);
+// Holds the whole field still for a moment, for weight.
+event Hitstop(seconds: number);
+// Big words in the middle of the screen. A higher rank outlasts a lower one.
+event Callout(words: String, rank: number);
+// A blast with no body behind it: x, y, how big, and what colour.
+event Boom(x: number, y: number, size: number, r: number, g: number, b: number);
+
+// How near a round has to pass to count as a graze.
+shared const GRAZE_REACH: number = 0.72;
+
+// Playing, whether or not the field is being held still for a hit.
+shared fn flying() -> bool { return Game.run_state == 1.0 || Game.run_state == 5.0; }
+
+// How a boss is drawn: how whole it is, and a flash that a hit starts and
+// time puts out. Its script owns its colour.
+shared fn dress_boss(boss: Entity, phase_flash: number) {
+    let whole = clamp(Game.boss_hp / max(1.0, Game.boss_max), 0.0, 1.0);
+    var flash = max(0.0, boss.sprite.shader_params.z - 0.05);
+    if whole < boss.sprite.shader_params.y - 0.0002 { flash = max(flash, 0.10); }
+    if phase_flash > 0.0 { flash = max(flash, min(1.0, phase_flash * 2.0)); }
+    if Game.reduced_flashes { flash = min(flash, 0.12); }
+    boss.sprite.shader_params.y = whole;
+    boss.sprite.shader_params.z = flash;
+    keep_below_bar(boss);
+}
+
+// A boss that likes its distance ends up behind its own health bar, so it is
+// leaned on, gently, until it is under it. The Spine swims through everything.
+shared const BOSS_SPINE: number = 8.0;
+shared fn keep_below_bar(boss: Entity) {
+    if boss.sprite.shader_params.x == BOSS_SPINE { return; }
+    let over = boss.transform.position.y - (visible_half_y(VIEW_SIZE) - 2.7);
+    if over > 0.0 { boss.transform.position.y -= min(over * 0.04, 0.05); }
+}
+
+// Turns `from` towards `to` the short way round, by at most a share of it.
+shared fn turn_towards(from: number, to: number, share: number) -> number {
+    let gap = atan2(sin(to - from), cos(to - from));
+    return from + gap * clamp(share, 0.0, 1.0);
+}

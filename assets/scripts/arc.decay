@@ -33,9 +33,6 @@ script Arc {
             return;
         }
         this.age += dt;
-        this.transform.rotation_z += dt * 8.0;
-        let pulse = 1.0 + sin(this.age * 24.0) * 0.18;
-        this.transform.scale.y = 0.12 * pulse;
         this.trail_clock -= dt;
         if this.trail != null && this.trail_clock <= 0.0 {
             this.trail_clock = 0.02;

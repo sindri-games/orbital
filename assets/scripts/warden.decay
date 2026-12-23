@@ -47,6 +47,7 @@ script Warden {
             Physics.set_velocity(this.entity, 0.0, 0.0);
             return;
         }
+        this.hazard_damage += World.take_signal("hazard_damage");
         if this.hazard_damage > 0.0 {
             this.hp -= this.hazard_damage;
             this.hazard_damage = 0.0;
@@ -71,6 +72,7 @@ script Warden {
         }
         if this.phase != this.previous_phase {
             this.previous_phase = this.phase;
+            BossPhase.emit(this.transform.position.x, this.transform.position.y);
             this.phase_flash = 0.45;
             this.until_volley = 0.35;
             this.dash_timer = 0.7;
@@ -82,13 +84,13 @@ script Warden {
 
         if this.phase_flash > 0.0 {
             this.phase_flash -= dt;
-            this.shape.fill.g = 1.0;
-            this.shape.fill.b = 1.0;
+            this.sprite.tint.g = 1.0;
+            this.sprite.tint.b = 1.0;
         } else {
             // The original's #ff547c, deepening towards red as the hull wears.
-            this.shape.fill.r = 1.0;
-            this.shape.fill.g = 0.0887 * (0.4 + share * 0.6);
-            this.shape.fill.b = 0.2016 * (0.4 + share * 0.6);
+            this.sprite.tint.r = 1.0;
+            this.sprite.tint.g = 0.0887 * (0.4 + share * 0.6);
+            this.sprite.tint.b = 0.2016 * (0.4 + share * 0.6);
         }
 
         let dx = player.transform.position.x - this.transform.position.x;
@@ -145,6 +147,7 @@ script Warden {
                 }
             }
         }
+        dress_boss(this.entity, this.phase_flash);
         Game.boss_hp = max(this.hp, 0.0);
         if this.hp <= 0.0 {
             die();
@@ -155,8 +158,8 @@ script Warden {
         if this.dash_windup > 0.0 {
             this.dash_windup -= dt;
             Physics.set_velocity(this.entity, 0.0, 0.0);
-            this.shape.fill.g = 1.0;
-            this.shape.fill.b = 1.0;
+            this.sprite.tint.g = 1.0;
+            this.sprite.tint.b = 1.0;
             if this.dash_windup <= 0.0 {
                 this.dash_time = 0.34;
                 if this.phase == 3.0 {
@@ -275,6 +278,7 @@ script Warden {
     }
 
     fn die() {
+        BossDown.emit(this.transform.position.x, this.transform.position.y, this.sprite.shader_params.x);
         burst_on_death();
         Effects.burst(this.entity);
         flight_impact(0.9);

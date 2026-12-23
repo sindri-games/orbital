@@ -1,22 +1,64 @@
-// Three authored star layers. No random draws, tags, colliders or transient
-// entities: a fresh run's combat seed is independent of its presentation.
-script Space {
-    @export let depth: number = 0.0;
-    var clock: number = 0.0;
+// The sky. One full-screen sprite through `shaders/cosmos.wgsl`, which draws
+// whichever place the run is in; this script tells it where that is, how far
+// the ship has flown, and about the last shockwave. The colour channels carry
+// two positions, because the shader needs six numbers and a sprite has four.
+script SpaceBackdrop {
+    var where: number = 0.0;
+    var flown: number = 0.0;
+    var threat: number = 0.0;
+    var ship: Entity = null;
+
+    fn start() { this.ship = World.find("Player"); }
+
     fn update(dt: number) {
-        if !Game.reduced_motion { this.clock += dt; }
-        this.transform.scale.x = visible_half_x(VIEW_SIZE) * 1.1;
-        this.transform.scale.y = visible_half_y(VIEW_SIZE) * 1.1;
-        this.transform.position.x = sin(this.clock * 0.025) * (0.03 + this.depth * 0.04);
-        this.transform.position.y = cos(this.clock * 0.018) * (0.02 + this.depth * 0.03);
+        let height = visible_half_y(VIEW_SIZE) * 2.2;
+        this.transform.scale.x = visible_half_x(VIEW_SIZE) * 2.2;
+        this.transform.scale.y = height;
+
+        let state = Game.run_state;
+        let flying = state != 0.0 && state != 4.0;
+        var want: number = 0.0;
+        if flying || (state == 4.0 && Game.menu_page == 0.0) { want = Game.sector; }
+        // Leaving for the title or arriving from it is a cut: the shader only
+        // knows how to cross to the next place along.
+        if want == 0.0 || this.where == 0.0 || want < this.where || want > this.where + 1.0 { this.where = want; }
+        else if this.where < want {
+            var pace: number = 0.38;
+            if Game.reduced_motion { pace = 4.0; }
+            this.where = min(want, this.where + dt * pace);
+        }
+        if state == 1.0 && !Game.reduced_motion { this.flown += dt; }
+
+        var danger: number = 0.0;
+        if Game.boss_hp > 0.0 { danger = 1.0 - 0.6 * min(1.0, Game.boss_hp / max(1.0, Game.boss_max)); }
+        this.threat += (danger - this.threat) * min(1.0, dt * 2.0);
+
+        if Game.shock_age >= 0.0 && state == 1.0 {
+            Game.shock_age += dt;
+            if Game.shock_age > 1.1 { Game.shock_age = -1.0; }
+        }
+        this.sprite.shader_params.x = this.where;
+        this.sprite.shader_params.y = this.threat;
+        this.sprite.shader_params.z = this.flown;
+        this.sprite.shader_params.w = Game.shock_age;
+        if this.ship != null && flying {
+            this.sprite.tint.r = this.ship.transform.position.x / 40.0 + 0.5;
+            this.sprite.tint.g = this.ship.transform.position.y / 40.0 + 0.5;
+        } else {
+            this.sprite.tint.r = 0.5;
+            this.sprite.tint.g = 0.5;
+        }
+        this.sprite.tint.b = Game.shock_x / 40.0 + 0.5;
+        this.sprite.tint.a = Game.shock_y / 40.0 + 0.5;
     }
 }
 
-script SpaceBackdrop {
-    fn update(dt: number) {
-        let height = visible_half_y(VIEW_SIZE) * 2.0;
-        let width = max(visible_half_x(VIEW_SIZE) * 2.0, height * 1.7778);
-        this.transform.scale.x = width;
-        this.transform.scale.y = max(height, width / 1.7778);
-    }
+// Dents the field from a point. A newer wave replaces an older one only once
+// that one is mostly spent, unless the new one is a big one.
+shared fn shockwave(x: number, y: number, big: bool) {
+    if Game.reduced_motion { return; }
+    if !big && Game.shock_age >= 0.0 && Game.shock_age < 0.45 { return; }
+    Game.shock_x = x;
+    Game.shock_y = y;
+    Game.shock_age = 0.0;
 }

@@ -3,6 +3,8 @@ script Port {
     @export let modules: Profile;
     @export let threats: Profile;
     @export let synergies: Profile;
+    @export let record: Profile;
+    var shown_refits: number = -1.0;
     var shown_page: number = -1.0;
     var shown_ship: number = -1.0;
     var shown_archive: number = -1.0;
@@ -12,7 +14,7 @@ script Port {
         Game.selected_ship = floor(clamp(Save.number("selected_ship", 0.0), 0.0, 3.0));
         if !ship_unlocked(Game.selected_ship) { Game.selected_ship = 0.0; }
         Game.preview_ship = Game.selected_ship;
-        Game.difficulty = floor(clamp(Save.number("difficulty", 1.0), 0.0, 2.0));
+        Game.difficulty = floor(clamp(Save.number("difficulty", 1.0), 0.0, open_difficulty()));
         Game.reduced_motion = Save.flag("reduced_motion", false);
         Game.reduced_flashes = Save.flag("reduced_flashes", false);
         Game.guides = Save.flag("guides", true);
@@ -29,7 +31,7 @@ script Port {
         let docked = Game.run_state == 0.0 || (Game.run_state == 3.0 && page > 0.0);
         World.set_active(World.find("TitleMain"), Game.run_state == 0.0 && page == 0.0);
         World.set_active(World.find("PortScreen"), docked && page > 0.0);
-        for group in 1..5 {
+        for group in 1..6 {
             World.set_active(World.find("PortPage" + group), docked && page == group);
         }
         if !docked { this.shown_page = -1.0; return; }
@@ -37,19 +39,23 @@ script Port {
             this.shown_page = page;
             Game.awaiting_burst_key = false;
             refresh_summary();
-            var heading: String = "01 / FLEET HANGAR";
-            if page == 2.0 { heading = "02 / SIGNAL ARCHIVE"; }
-            if page == 3.0 { heading = "03 / PILOT FLIGHT LOG"; }
-            if page == 4.0 { heading = "04 / FLIGHT SETTINGS"; }
+            var heading: String = "FLEET HANGAR";
+            if page == 2.0 { heading = "SIGNAL ARCHIVE"; }
+            if page == 3.0 { heading = "PILOT FLIGHT LOG"; }
+            if page == 4.0 { heading = "FLIGHT SETTINGS"; }
+            if page == 5.0 { heading = "REFITS / PERMANENT, EVERY HULL"; }
+            for tab in 1..6 { Ui.set_class(World.find("PortTab" + tab), "tab-here", tab == page); }
+            this.shown_refits = -1.0;
             Ui.set_text(World.find("PortHeading"), heading);
             this.shown_ship = -1.0;
             this.shown_archive = -1.0;
         }
-        Ui.set_text(World.find("TitleDifficultyText"), "DIFFICULTY  /  " + difficulty_name(Game.difficulty));
+        Ui.set_text(World.find("TitleDifficultyText"), "THREAT  /  " + difficulty_name(Game.difficulty));
         if page == 1.0 && this.shown_ship != Game.preview_ship { show_ship(); }
         if page == 2.0 && (this.shown_archive != Game.archive_index || this.shown_mode != Game.archive_mode) { show_archive(); }
         World.set_active(World.find("PortBack"), page != 4.0);
         if page == 4.0 { settings(); }
+        if page == 5.0 { show_refits(); }
         if page > 0.0 && (Input.just_pressed("Escape") || Gamepad.just_pressed(0.0, "east")) {
             Game.menu_page = 0.0;
         }
@@ -70,7 +76,7 @@ script Port {
         }
         Ui.set_text(World.find("PortCredits"), floor(Save.number("credits", 0.0)) + " SALVAGE  /  " + floor(Save.number("commendations", 0.0)) + " COMMENDATIONS");
         Ui.set_text(World.find("TitleFleetText"), "FLIGHT DECK  /  " + ship_name(Game.selected_ship));
-        Ui.set_text(World.find("PortCareer"), floor(Save.number("runs", 0.0)) + " SORTIES\n" + floor(Save.number("total_kills", 0.0)) + " HOSTILES\n" + floor(Save.number("career_bosses", 0.0)) + " BOSSES\n" + floor(Save.number("victories", 0.0)) + " VICTORIES");
+        Ui.set_text(World.find("PortCareer"), floor(Save.number("runs", 0.0)) + " SORTIES\n" + floor(Save.number("total_kills", 0.0)) + " HOSTILES\n" + floor(Save.number("career_bosses", 0.0)) + " BOSSES\n" + floor(Save.number("victories", 0.0)) + " VICTORIES\n" + floor(Save.number("best_chain", 0.0)) + " BEST CHAIN\n" + floor(Save.number("contracts_done", 0.0)) + " CONTRACTS");
         for row in 0..6 {
             Ui.set_text(World.find("PortRecord" + row), Save.text("record_" + row, "AWAITING FLIGHT DATA\nYour next sortie will be recorded here."));
         }
@@ -93,6 +99,26 @@ script Port {
             Ui.set_text(World.find("PortEquipText"), "UNLOCK  /  " + ship_cost(ship) + " SALVAGE");
         }
         Ui.set_text(World.find("PortShipStatus"), "PERSONAL BEST  /  " + floor(Save.number("best_ship_" + ship, 0.0)) + " PTS");
+    }
+
+    // Redrawn when salvage changes hands, which is the only thing that moves it.
+    fn show_refits() {
+        let credits = Save.number("credits", 0.0);
+        if credits == this.shown_refits { return; }
+        this.shown_refits = credits;
+        for slot in 0..REFITS {
+            let rank = refit(slot);
+            let most = Profiles.number_at(this.record, "refits", slot, "ranks", 1.0);
+            let cost = refit_cost(this.record, slot);
+            let card = World.find("Refit" + slot);
+            Ui.set_text(World.find("Refit" + slot + "Name"), Profiles.text_at(this.record, "refits", slot, "name", ""));
+            Ui.set_text(World.find("Refit" + slot + "Copy"), Profiles.text_at(this.record, "refits", slot, "description", ""));
+            Ui.set_text(World.find("Refit" + slot + "Rank"), "RANK " + rank + " / " + most);
+            if rank >= most { Ui.set_text(World.find("Refit" + slot + "Cost"), "COMPLETE"); }
+            else { Ui.set_text(World.find("Refit" + slot + "Cost"), cost + " SALVAGE"); }
+            Ui.set_class(card, "refit-open", rank < most && credits >= cost);
+            Ui.set_class(card, "refit-done", rank >= most);
+        }
     }
 
     fn show_archive() {
@@ -150,11 +176,13 @@ script Port {
         if Viewport.aspect < 1.0 {
             Ui.set_text(World.find("PortControls"), "WASD / stick / drag to steer
 Burst: custom key / RB / BURST
+Surge: Space / West / SURGE
 Pause: Esc / Start / PAUSE");
         } else {
             Ui.set_text(World.find("PortControls"), "FLIGHT CONTROLS
 WASD / arrows / left stick / drag to steer
 Custom burst key / right bumper / BURST to evade
+Space / west button / SURGE when the arc is full
 Esc / Start / PAUSE to suspend
 
 Fire is automatic. Collect cores to level up.
@@ -167,6 +195,7 @@ Progress is saved on this device.");
 }
 
 script PortAction {
+    @export let record: Profile;
     @export let action: number = 0.0;
     @export let value: number = 0.0;
 
@@ -177,7 +206,7 @@ script PortAction {
         else if this.action == 1.0 { Game.preview_ship = this.value; }
         else if this.action == 2.0 { equip(); }
         else if this.action == 3.0 {
-            Game.difficulty = (Game.difficulty + 1.0) % 3.0;
+            Game.difficulty = (Game.difficulty + 1.0) % (open_difficulty() + 1.0);
             Save.set_number("difficulty", Game.difficulty);
         } else if this.action == 5.0 { Game.archive_index += this.value; }
         else if this.action == 6.0 { Game.run_state = 3.0; }
@@ -185,6 +214,22 @@ script PortAction {
         else if this.action == 8.0 { Game.archive_mode = this.value; Game.archive_index = 0.0; }
         else if this.action == 9.0 { Scene.go("combat-lab.scene"); }
         else if this.action == 10.0 { Game.awaiting_burst_key = true; }
+        else if this.action == 11.0 { buy_refit(); }
+    }
+
+    fn buy_refit() {
+        let rank = refit(this.value);
+        let cost = refit_cost(this.record, this.value);
+        let credits = Save.number("credits", 0.0);
+        if rank >= Profiles.number_at(this.record, "refits", this.value, "ranks", 1.0) { return; }
+        if credits < cost {
+            Ui.set_text(World.find("PortCredits"), "NEED " + (cost - credits) + " MORE SALVAGE");
+            return;
+        }
+        Save.set_number("credits", credits - cost);
+        Save.set_number("refit_" + this.value, rank + 1.0);
+        Audio.play("audio/upgrade.wav", 0.4);
+        Ui.set_text(World.find("PortCredits"), floor(credits - cost) + " SALVAGE");
     }
 
     fn equip() {

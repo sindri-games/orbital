@@ -33,32 +33,8 @@
             "attack_mine"
           ]
         },
-        "sindri.shape": {
-          "kind": "polygon",
-          "count": 6.0,
-          "fill": [
-            0.05,
-            0.035,
-            0.01,
-            0.9
-          ],
-          "stroke": [
-            1.0,
-            0.6584,
-            0.1441,
-            1.0
-          ],
-          "stroke_width": 0.08,
-          "corner_radius": 0.0,
-          "dashes": 0.0,
-          "dash_duty": 0.5,
-          "sweep_start": 0.0,
-          "sweep_turns": 1.0,
-          "blend": "over",
-          "layer": 3
-        },
         "sindri.effect.burst": {
-          "texture": "textures/fleck.png",
+          "texture": "textures/spark.png",
           "count": 26,
           "speed": 5.2,
           "spread": 6.2,
@@ -85,6 +61,28 @@
             "lifetime": 8.0,
             "damage": 1.4
           }
+        },
+        "sindri.sprite": {
+          "texture": "textures/white.png",
+          "shader": "shaders/mine.wgsl",
+          "shader_params": [
+            0.0,
+            0.0,
+            0.875,
+            0.0
+          ],
+          "size": [
+            4.0,
+            4.0
+          ],
+          "tint": [
+            1.0,
+            0.36,
+            0.1,
+            1.0
+          ],
+          "layer": 3,
+          "unlit": true
         }
       }
     }

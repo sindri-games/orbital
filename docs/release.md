@@ -39,6 +39,28 @@ Shared text saves are the first general engine gap found by this edition:
 `SaveStore` already stores Unicode text, but Decay could only reach numbers and
 flags. The public text calls close that gap for pilot names and sortie records.
 
+## The remake (December 2026)
+
+The edition above was complete; this one is about wanting another go. It keeps
+the campaign, the catalog, the roster and the original score, and replaces how
+the game looks, how a hit feels, and what there is to be good at.
+
+- Risk pays. The chain, grazes and the surge all reward flying closer than is
+  comfortable. The rules are in `combo.decay` and `surge.decay`.
+- Progress is kept between sorties: contracts, refits and threat tiers, all in
+  `service.decay` with their data in `profiles/service-record.profile`. Refits
+  are permanent upgrades, which the first edition avoided; they are small, they
+  run out, and threat tiers are there to spend them on.
+- The visual direction is now black glass, warm type and amber over five distinct
+  skies. It replaces the navy and mint described above.
+- Standing in fire is a hit, with its flash and its moment of grace, rather than
+  a silent drain.
+
+Two costs shape the implementation. The engine matches every stylesheet rule
+against every entity whenever one spawns, so `assets/ui` says each thing once and
+keeps its palette out of `:root`. And no more than 80 hostiles are sent at once,
+which is where a frame stops fitting on a modest machine.
+
 ## Scope and evidence
 
 This is a game release built on existing Sindri capabilities, with text-save

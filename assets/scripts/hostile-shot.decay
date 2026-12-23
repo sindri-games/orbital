@@ -1,4 +1,5 @@
-// What the Warden fires. It only knows how to travel and how long it lasts.
+// A hostile round. It knows how to travel, how long it lasts, and when it has
+// gone past the ship close enough to count as a graze.
 script HostileShot {
     @export let speed: number = 3.4;
     @export let life: number = 5.0;
@@ -6,30 +7,42 @@ script HostileShot {
     @export let dir_y: number = 1.0;
     @export let damage: number = 1.0;
 
+    var ship: Entity = null;
     var age: number = 0.0;
-    var trail: Entity = null;
-    var trail_clock: number = 0.0;
+    var grazed: bool = false;
+    // What it was doing when the field froze: gravity wells bend a round, so
+    // the way it was authored is not the way it is going.
+    var held: bool = false;
+    var held_x: number = 0.0;
+    var held_y: number = 0.0;
 
     fn start() {
-        this.trail = World.find("TrailHostile");
+        this.ship = World.find("Player");
         Physics.set_velocity(this.entity, this.dir_x * this.speed, this.dir_y * this.speed);
+        this.transform.rotation_z = atan2(this.dir_y, this.dir_x);
+        this.sprite.shader_params.x = Random.range(0.0, 6.2831853);
+        this.sprite.shader_params.y = clamp(this.speed / 5.0, 0.0, 1.0);
     }
 
     fn update(dt: number) {
         if Game.run_state != 1.0 {
+            if !this.held {
+                this.held = true;
+                this.held_x = Physics.velocity_x(this.entity);
+                this.held_y = Physics.velocity_y(this.entity);
+            }
             Physics.set_velocity(this.entity, 0.0, 0.0);
             return;
         }
-        this.age += dt;
-        this.transform.rotation_z += dt * 4.0;
-        let pulse = 1.0 + sin(this.age * 16.0) * 0.14;
-        this.transform.scale.x = 0.18 * pulse;
-        this.transform.scale.y = 0.18 * pulse;
-        this.trail_clock -= dt;
-        if this.trail != null && this.trail_clock <= 0.0 {
-            this.trail_clock = 0.035;
-            Effects.burst_at(this.trail, this.transform.position.x, this.transform.position.y);
+        if this.held {
+            this.held = false;
+            if abs(this.held_x) + abs(this.held_y) < 0.001 {
+                this.held_x = this.dir_x * this.speed;
+                this.held_y = this.dir_y * this.speed;
+            }
+            Physics.set_velocity(this.entity, this.held_x, this.held_y);
         }
+        this.age += dt;
         if this.age >= this.life {
             World.despawn(this.entity);
             return;
@@ -39,5 +52,19 @@ script HostileShot {
             World.despawn(this.entity);
             return;
         }
+        if !this.grazed { graze(); }
+    }
+
+    // Near enough and leaving: a round still closing may yet hit, and being
+    // hit is not a near miss.
+    fn graze() {
+        let player = this.ship;
+        if player == null { return; }
+        let dx = this.transform.position.x - player.transform.position.x;
+        let dy = this.transform.position.y - player.transform.position.y;
+        if dx * dx + dy * dy > GRAZE_REACH * GRAZE_REACH { return; }
+        if dx * this.dir_x + dy * this.dir_y < 0.0 { return; }
+        this.grazed = true;
+        Graze.emit(this.transform.position.x, this.transform.position.y);
     }
 }
