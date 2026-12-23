@@ -1,0 +1,42 @@
+// The Oracle's surge: a hole that gathers the field, then lets go of it.
+script EventHorizon {
+    @export let life: number = 2.6;
+    @export let reach: number = 7.0;
+    @export let blast: Prefab;
+
+    var age: number = 0.0;
+
+    fn update(dt: number) {
+        if Game.run_state == 0.0 || Game.run_state == 4.0 { World.despawn(this.entity); return; }
+        if Game.run_state != 1.0 { return; }
+        this.age += dt;
+        let open = min(1.0, this.age / 0.35);
+        let shut = clamp((this.life - this.age) / 0.22, 0.0, 1.0);
+        let size = 5.2 * open * shut;
+        this.transform.scale.x = size;
+        this.transform.scale.y = size;
+        let here = this.transform.world_position;
+        for foe in World.within_radius("enemy", here, this.reach) {
+            if !World.exists(foe) || World.has_tag(foe, "boss") { continue; }
+            let dx = here.x - foe.transform.position.x;
+            let dy = here.y - foe.transform.position.y;
+            let far = max(0.15, sqrt(dx * dx + dy * dy));
+            let pull = 26.0 * dt * min(1.0, far);
+            World.send_signal(foe, "shove_x", dx / far * pull);
+            World.send_signal(foe, "shove_y", dy / far * pull);
+        }
+        for shot in World.within_radius("hostile_shot", here, 2.0) { World.despawn(shot); }
+        if this.age >= this.life {
+            let wave = World.spawn(this.blast);
+            wave.transform.position.x = here.x;
+            wave.transform.position.y = here.y;
+            World.set_property(wave, "damage", Game.damage * 14.0);
+            Boom.emit(here.x, here.y, 9.0, 0.72, 0.42, 1.0);
+            shockwave(here.x, here.y, true);
+            Hitstop.emit(0.1);
+            flight_impact(0.9);
+            Audio.play("audio/boss-down.wav", 0.6);
+            World.despawn(this.entity);
+        }
+    }
+}

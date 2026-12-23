@@ -70,7 +70,7 @@
           "restitution": 0.0
         },
         "sindri.effect.burst": {
-          "texture": "textures/fleck.png",
+          "texture": "textures/spark.png",
           "count": 28,
           "speed": 5.8,
           "spread": 0.55,
@@ -98,37 +98,30 @@
             "core": "prefabs/core.prefab",
             "death_burst": "prefabs/nova.prefab",
             "shot": "prefabs/enemy-bullet.prefab",
-            "drop_roll": "prefabs/drop-roll.prefab",
-            "elite_shell": "prefabs/enemy-shell.prefab",
-            "elite_ring": "prefabs/enemy-ring.prefab",
-            "arc_mark": "prefabs/enemy-arc-mark.prefab",
-            "phaser_mark": "prefabs/phaser-mark.prefab",
-            "prong_mark": "prefabs/enemy-prong.prefab"
+            "drop_roll": "prefabs/drop-roll.prefab"
           }
         },
-        "sindri.shape": {
-          "kind": "polygon",
-          "count": 5.0,
-          "fill": [
+        "sindri.sprite": {
+          "texture": "textures/white.png",
+          "shader": "shaders/hull.wgsl",
+          "shader_params": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "size": [
+            3.2,
+            3.2
+          ],
+          "tint": [
             1.0,
             0.2307,
             0.1144,
             1.0
           ],
-          "stroke": [
-            1.0,
-            0.577,
-            0.513,
-            0.9
-          ],
-          "stroke_width": 0.07,
-          "corner_radius": 0.0,
-          "dashes": 0.0,
-          "dash_duty": 0.5,
-          "sweep_start": 0.0,
-          "sweep_turns": 1.0,
-          "blend": "over",
-          "layer": 3
+          "layer": 3,
+          "unlit": true
         }
       }
     }

@@ -7,9 +7,15 @@ struct OfferCard {
     name: Entity,
     blurb: Entity,
     kicker: Entity,
+    // What it changes, from and to, and the synergy it feeds.
+    detail: Entity,
 
     // Puts a module on this slot's card.
-    fn show(title: String, text: String, rarity: String) {
+    fn show(title: String, text: String, rarity: String, detail: String) {
+        Ui.set_text(this.detail, detail);
+        Ui.set_class(this.card, "card-uncommon", rarity == "UNCOMMON");
+        Ui.set_class(this.card, "card-rare", rarity == "RARE");
+        Ui.set_class(this.card, "card-special", rarity == "SPECIAL");
         Ui.set_text(this.kicker, rarity);
         Ui.set_text(this.name, title);
         Ui.set_text(this.blurb, text);
@@ -22,6 +28,7 @@ struct OfferCard {
 
 script UpgradeChooser {
     @export let catalog: Profile;
+    @export let synergies: Profile;
     @export let offers: number = 3.0;
     // The cards on screen, in offer order, by their entities' names: the scene
     // says which cards there are, and each one's name and blurb are the
@@ -33,6 +40,8 @@ script UpgradeChooser {
     // One per offer slot, in order.
     var slots: List<OfferCard> = [];
     var showing: bool = false;
+    var leading: bool = false;
+    var leads: List<number> = [];
 
     fn start() {
         this.cards = World.with_tag("upgrade");
@@ -43,8 +52,10 @@ script UpgradeChooser {
                 name: World.find(card + " Name"),
                 blurb: World.find(card + " Blurb"),
                 kicker: World.find(card + " Kicker"),
+                detail: World.find(card + " Detail"),
             ));
         }
+        find_leads();
         hide();
     }
 
@@ -55,6 +66,7 @@ script UpgradeChooser {
             Game.black_modules_taken = 0.0;
         }
         let choosing = Game.run_state == 2.0;
+        if choosing { Game.choice_age += dt; } else { Game.choice_age = 0.0; }
         if choosing {
             Ui.set_text(World.find("UpgradeRerollText"), "REDRAW  /  " + Game.rerolls_left + " LEFT");
             if Game.reroll_request {
@@ -92,6 +104,9 @@ script UpgradeChooser {
         Ui.set_text(World.find("UpgradeKicker"), "LEVEL " + Game.level + " / " + signal);
         var taken: List<number> = [];
         for slot in 0..this.slots.length {
+            // The first few levels always offer one module that changes how the
+            // ship fights, so a build has a shape before it has numbers.
+            this.leading = slot == 0.0 && Game.level <= 5.0;
             let index = pick(slot, pool, taken);
             if index != null { taken.push(index); }
             offer(slot, index);
@@ -117,7 +132,8 @@ script UpgradeChooser {
         shown.show(
             Profiles.text_at(this.catalog, "modules", index, "name", "Unknown Module"),
             Profiles.text_at(this.catalog, "modules", index, "description", ""),
-            Profiles.text_at(this.catalog, "modules", index, "rarity", "COMMON")
+            Profiles.text_at(this.catalog, "modules", index, "rarity", "COMMON"),
+            detail(index)
         );
     }
 
@@ -134,7 +150,7 @@ script UpgradeChooser {
                 total += Profiles.number_at(this.catalog, "modules", index, "weight", 1.0);
             }
         }
-        if total <= 0.0 { return first_available(0.0, taken); }
+        if total <= 0.0 { this.leading = false; return first_available(0.0, taken); }
         var cursor = Random.range(0.0, total);
         for index in 0..count {
             if available(index, pool, taken) {
@@ -154,6 +170,12 @@ script UpgradeChooser {
 
     fn available(index: number, pool: number, taken: List<number>) -> bool {
         if taken.contains(index) { return false; }
+        if this.leading && !this.leads.contains(Profiles.number_at(this.catalog, "modules", index, "id", -1.0)) { return false; }
+        // Two cards that say the same thing are one choice, not two.
+        let words = Profiles.text_at(this.catalog, "modules", index, "description", "");
+        for other in taken {
+            if Profiles.text_at(this.catalog, "modules", other, "description", "") == words { return false; }
+        }
         let owned_key = Profiles.text_at(this.catalog, "modules", index, "owned_key", "");
         if Game.get(owned_key, 0.0) > 0.0 { return false; }
         let required = Profiles.text_at(this.catalog, "modules", index, "requires_key", "");
@@ -163,6 +185,102 @@ script UpgradeChooser {
         }
         let mask = Profiles.number_at(this.catalog, "modules", index, "pool_mask", 0.0);
         return has_pool(mask, pool);
+    }
+
+    // Which modules add a payload, a companion or a round, rather than only a
+    // percentage. Read once: asking it of every module on every draw would be
+    // the whole effect table, times the whole catalogue.
+    fn find_leads() {
+        for row in 0..Profiles.count(this.catalog, "effects") {
+            let key = Profiles.text_at(this.catalog, "effects", row, "key", "");
+            if key == "shots_add" || key == "missile" || key == "arc" || key == "nova" || key == "mines" || key == "beam" || key.starts_with("comp_") {
+                this.leads.push(Profiles.number_at(this.catalog, "effects", row, "module_id", -1.0));
+            }
+        }
+    }
+
+    // "FIRE RATE 2.4 > 2.6" for each number it moves, and the first synergy it
+    // would bring closer, as "LINK 1/2 STATIC AEGIS".
+    fn detail(index: number) -> String {
+        let id = Profiles.number_at(this.catalog, "modules", index, "id", -1.0);
+        var lines: String = "";
+        var shown: number = 0.0;
+        var link: String = "";
+        for row in 0..Profiles.count(this.catalog, "effects") {
+            if Profiles.number_at(this.catalog, "effects", row, "module_id", -2.0) != id { continue; }
+            let key = Profiles.text_at(this.catalog, "effects", row, "key", "");
+            let operation = Profiles.text_at(this.catalog, "effects", row, "operation", "");
+            let value = Profiles.number_at(this.catalog, "effects", row, "value", 0.0);
+            let stat = stat_of(key);
+            if stat != "" && shown < 3.0 {
+                let now = Game.get(stat, 0.0);
+                var then: number = now * value;
+                if operation == "add" { then = now + value * Game.get(stat + "_mul", 1.0); }
+                if shown > 0.0 { lines += "\n"; }
+                lines += reading(stat, now, then);
+                shown += 1.0;
+            }
+            if link == "" {
+                if stat != "" { link = link_for(stat); }
+                else { link = link_for(key); }
+            }
+        }
+        if link != "" {
+            if shown > 0.0 { lines += "\n"; }
+            lines += link;
+        }
+        return lines;
+    }
+
+    fn stat_of(key: String) -> String {
+        for stat in ["damage", "fire_rate", "bullet_speed", "bullet_size", "shots", "pierce", "crit", "move_speed", "max_hp", "armor", "regen", "magnet", "xp_gain"] {
+            if key == stat + "_mul" || key == stat + "_add" { return stat; }
+        }
+        return "";
+    }
+
+    fn reading(stat: String, now: number, then: number) -> String {
+        if stat == "damage" { return "DAMAGE  " + now.fixed(2) + " > " + then.fixed(2); }
+        if stat == "fire_rate" { return "SHOTS/SEC  " + now.fixed(1) + " > " + then.fixed(1); }
+        if stat == "bullet_speed" { return "SHOT SPEED  " + now.fixed(1) + " > " + then.fixed(1); }
+        if stat == "bullet_size" { return "SHOT SIZE  " + (now * 100.0).fixed(0) + "% > " + (then * 100.0).fixed(0) + "%"; }
+        if stat == "shots" { return "ROUNDS  " + now.fixed(0) + " > " + then.fixed(0); }
+        if stat == "pierce" { return "PIERCING  " + now.fixed(0) + " > " + then.fixed(0); }
+        if stat == "crit" { return "CRITICAL  " + (now * 100.0).fixed(0) + "% > " + (min(0.75, then) * 100.0).fixed(0) + "%"; }
+        if stat == "move_speed" { return "SPEED  " + now.fixed(1) + " > " + then.fixed(1); }
+        if stat == "max_hp" { return "HULL  " + now.fixed(1) + " > " + then.fixed(1); }
+        if stat == "armor" { return "ARMOR  " + (now * 100.0).fixed(1) + "% > " + (min(0.65, then) * 100.0).fixed(1) + "%"; }
+        if stat == "regen" { return "REPAIR/SEC  " + now.fixed(2) + " > " + then.fixed(2); }
+        if stat == "magnet" { return "REACH  " + now.fixed(1) + " > " + then.fixed(1); }
+        return "XP  " + (now * 100.0).fixed(0) + "% > " + (then * 100.0).fixed(0) + "%";
+    }
+
+    // The nearest synergy still missing this, and how much of it is in place
+    // once this is installed.
+    fn link_for(key: String) -> String {
+        var best: String = "";
+        var fewest: number = 99.0;
+        for row in 0..Profiles.count(this.synergies, "synergies") {
+            var parts: number = 0.0;
+            var met: number = 0.0;
+            var feeds: bool = false;
+            for part in 0..5 {
+                let needs = Profiles.text_at(this.synergies, "synergies", row, "required_" + part, "");
+                if needs == "" { continue; }
+                parts += 1.0;
+                if Game.get(needs, 0.0) >= Profiles.number_at(this.synergies, "synergies", row, "minimum_" + part, 0.0) { met += 1.0; }
+                else if needs == key { feeds = true; }
+            }
+            if !feeds { continue; }
+            let missing = parts - met - 1.0;
+            if missing < fewest {
+                fewest = missing;
+                let name = Profiles.text_at(this.synergies, "synergies", row, "name", "");
+                if missing <= 0.0 { best = "COMPLETES  " + name; }
+                else { best = "LINK " + (met + 1.0) + "/" + parts + "  " + name; }
+            }
+        }
+        return best;
     }
 
     fn has_pool(mask: number, pool: number) -> bool {

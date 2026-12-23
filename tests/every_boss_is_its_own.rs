@@ -70,28 +70,33 @@ fn every_boss_runs_its_own_script() {
     }
 }
 
-/// The original tells its bosses apart by side count and colour, and so does
-/// this. Two bosses drawing the same polygon in the same colour would be the
-/// shared hull back again under another name.
+/// Bosses are told apart by their machine and their colour. Two that shared
+/// either would be the shared hull back again under another name.
 #[test]
 fn every_boss_wears_its_own_shape() {
     let run = Run::open().expect("the project opens");
     let mut looks = HashSet::new();
+    let mut machines = HashSet::new();
     for ident in ROSTER {
         let json = prefab_json(&run, ident);
-        let shape = component(&json, "sindri.shape");
-        let kind = shape["kind"].as_str().expect("a shape kind").to_owned();
-        let sides = shape["count"].as_f64().unwrap_or(0.0);
-        let fill: Vec<i64> = shape["fill"]
+        let sprite = component(&json, "sindri.sprite");
+        assert_eq!(sprite["shader"], "shaders/boss.wgsl", "{ident}'s skin");
+        // The shader's first parameter picks which machine it draws.
+        let machine = sprite["shader_params"][0].as_f64().expect("a machine") as i64;
+        let tint: Vec<i64> = sprite["tint"]
             .as_array()
-            .expect("a fill")
+            .expect("a tint")
             .iter()
             .take(3)
             .map(|channel| (channel.as_f64().expect("a channel") * 100.0).round() as i64)
             .collect();
         assert!(
-            looks.insert(format!("{kind}/{sides}/{fill:?}")),
-            "{ident} draws a {sides}-sided {kind} in a colour another boss already wears"
+            machines.insert(machine),
+            "{ident} is drawn as machine {machine}, which another boss already is"
+        );
+        assert!(
+            looks.insert(format!("{tint:?}")),
+            "{ident} wears {tint:?}, a colour another boss already wears"
         );
     }
 }

@@ -1,0 +1,98 @@
+// Everything that goes up. Actors say what happened to them; what that looks,
+// sounds and feels like is decided here and nowhere else.
+script Fx {
+    @export let blast: Prefab;
+
+    var boss_time: number = 0.0;
+    var boss_next: number = 0.0;
+    var boss_x: number = 0.0;
+    var boss_y: number = 0.0;
+    var kill_voice: number = 0.0;
+    var note: number = 0.0;
+    var note_rest: number = 0.0;
+    var note_gap: number = 0.0;
+
+    fn update(dt: number) {
+        this.kill_voice = max(0.0, this.kill_voice - dt);
+        play_cores(dt);
+        if this.boss_time <= 0.0 { return; }
+        this.boss_time -= dt;
+        this.boss_next -= dt;
+        if this.boss_next > 0.0 { return; }
+        this.boss_next = 0.09;
+        let a = Random.range(0.0, 6.2831853);
+        let far = Random.range(0.2, 1.7);
+        boom(this.boss_x + cos(a) * far, this.boss_y + sin(a) * far, Random.range(1.2, 2.4), 0.5, 1.0, 1.0, 1.0, 0.62, 0.26);
+    }
+
+    // Cores taken close together climb a scale, one step each; leaving off for
+    // a moment starts it again from the bottom.
+    fn play_cores(dt: number) {
+        this.note_rest += dt;
+        this.note_gap = max(0.0, this.note_gap - dt);
+        if this.note_rest > 0.9 { this.note = 0.0; }
+        if Game.cores_run <= 0.0 || this.note_gap > 0.0 { return; }
+        Game.cores_run = 0.0;
+        this.note_rest = 0.0;
+        this.note_gap = 0.045;
+        Audio.play("audio/core-" + this.note + ".wav", 0.3);
+        this.note = min(11.0, this.note + 1.0);
+    }
+
+    on Kill(x, y, power, elite, r, g, b) {
+        let size = 1.25 + min(1.5, power * 0.28);
+        boom(x, y, size, 0.42 + power * 0.03, 0.9, 1.0, r, g, b);
+        if elite > 0.0 {
+            boom(x, y, size * 1.9, 0.6, 0.2, 1.0, 1.0, 0.80, 0.40);
+            shockwave(x, y, false);
+            flight_impact(0.24);
+            Hitstop.emit(0.045);
+            Audio.play("audio/elite.wav", 0.5);
+        } else {
+            flight_impact(0.035);
+            // A crowd dying at once is one sound with weight, not thirty.
+            if this.kill_voice <= 0.0 {
+                this.kill_voice = 0.035;
+                Audio.play("audio/kill.wav", 0.34);
+            }
+        }
+    }
+
+    on Boom(x, y, size, r, g, b) {
+        boom(x, y, size, 0.45, 0.7, 1.0, r, g, b);
+        if size > 3.0 { shockwave(x, y, false); }
+    }
+
+    on BossPhase(x, y) {
+        boom(x, y, 5.0, 0.55, 0.0, 0.6, 1.0, 0.92, 0.80);
+        shockwave(x, y, true);
+        flight_impact(0.5);
+        Hitstop.emit(0.07);
+    }
+
+    on BossDown(x, y, kind) {
+        this.boss_time = 0.9;
+        this.boss_next = 0.0;
+        this.boss_x = x;
+        this.boss_y = y;
+        boom(x, y, 7.5, 1.1, 1.0, 1.0, 1.0, 0.72, 0.36);
+        boom(x, y, 11.0, 0.9, 0.0, 0.8, 1.0, 0.94, 0.84);
+        shockwave(x, y, true);
+        flight_impact(1.0);
+        Hitstop.emit(0.16);
+        Audio.play("audio/boss-down.wav", 0.8);
+    }
+
+    fn boom(x: number, y: number, size: number, duration: number, fire: number, rubble: number, r: number, g: number, b: number) {
+        let flare = Spectacle.on(World.spawn(this.blast));
+        flare.transform.position.x = x;
+        flare.transform.position.y = y;
+        flare.style = 9.0;
+        flare.start_size = size * 0.55;
+        flare.end_size = size;
+        flare.duration = duration;
+        flare.fire = fire;
+        flare.rubble = rubble;
+        flare.r = r; flare.g = g; flare.b = b;
+    }
+}

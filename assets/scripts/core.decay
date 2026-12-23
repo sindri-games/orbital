@@ -6,7 +6,21 @@ script Core {
     @export let reach: number = 0.0;
     @export let life: number = 120.0;
 
+    var ship: Entity = null;
     var age: number = 0.0;
+
+    fn start() {
+        this.ship = World.find("Player");
+        this.sprite.shader_params.y = Random.range(0.0, 6.2831853);
+        // What it is worth is how big and how warm it is.
+        let rich = clamp((this.worth - 8.0) / 60.0, 0.0, 1.0);
+        this.sprite.shader_params.z = rich;
+        this.sprite.tint.r = 0.24 + rich * 0.76;
+        this.sprite.tint.g = 0.86 - rich * 0.04;
+        this.sprite.tint.b = 1.0 - rich * 0.70;
+        this.transform.scale.x *= 1.0 + rich * 0.9;
+        this.transform.scale.y *= 1.0 + rich * 0.9;
+    }
 
     fn update(dt: number) {
         if Game.run_state != 1.0 {
@@ -14,12 +28,11 @@ script Core {
             return;
         }
         this.age += dt;
-        this.transform.rotation_z = this.age * 2.0;
         if this.age >= this.life {
             World.despawn(this.entity);
             return;
         }
-        let player = World.find("Player");
+        let player = this.ship;
         if player == null { return; }
 
         let dx = player.transform.position.x - this.transform.position.x;
@@ -29,7 +42,7 @@ script Core {
         if far < range && far > 0.001 {
             // The original's pull: slow at the edge of the field and fast
             // close in, 140 to 560 px/s.
-            let speed = this.pull * (0.25 + 0.75 * max(0.1, 1.0 - far / range));
+            let speed = this.pull * (0.3 + 1.1 * max(0.1, 1.0 - far / range));
             Physics.set_velocity(this.entity, dx / far * speed, dy / far * speed);
         } else {
             Physics.set_velocity(this.entity, 0.0, 0.0);
@@ -40,7 +53,7 @@ script Core {
             if Game.special_scrap_feast > 0.0 { xp *= 1.35; }
             Game.cores = Game.cores + xp;
             Game.score = Game.score + this.worth * 0.625;
-            Audio.play("audio/core.wav", 0.25);
+            Game.cores_run += 1.0;
             World.despawn(this.entity);
             return;
         }

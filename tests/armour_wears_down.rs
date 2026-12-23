@@ -349,23 +349,23 @@ fn a_severed_rear_chain_keeps_its_unvisited_route() {
     );
 }
 
-/// The head sheds sides as its body goes: ten, then eight, then five.
+/// The head sheds horns as its body goes: ten, then eight, then five.
 ///
-/// The original draws the Spine as a polygon that loses sides with its armour,
-/// and the vector redraw brought that back. A side count that never changes
-/// would leave a boss whose last phase looks like its first.
+/// The boss shader draws as many as its fourth parameter says. A count that
+/// never changes would leave a boss whose last phase looks like its first.
 #[test]
-fn the_head_sheds_sides_as_its_body_goes() {
+fn the_head_sheds_horns_as_its_body_goes() {
     let mut run = isolated_run();
     let boss = spawn_spine(&mut run);
     step(&mut run);
     step(&mut run);
-    let sides = |run: &Run| {
-        run.world.get(boss).expect("the boss survives").components["sindri.shape"]["count"]
-            .as_f64()
-            .expect("the head is a polygon")
+    let horns = |run: &Run| {
+        run.world.get(boss).expect("the boss survives").components["sindri.sprite"]["shader_params"]
+            [3]
+        .as_f64()
+        .expect("the skull has horns")
     };
-    assert_eq!(sides(&run), 10.0, "a whole Spine has ten sides");
+    assert_eq!(horns(&run), 10.0, "a whole Spine has ten horns");
 
     let cut = |run: &mut Run, keep: usize| {
         let parts = tagged(run, "spine_segment");
@@ -379,14 +379,14 @@ fn the_head_sheds_sides_as_its_body_goes() {
     };
     cut(&mut run, 5);
     assert_eq!(
-        sides(&run),
+        horns(&run),
         8.0,
-        "with five sections left the head has eight sides"
+        "with five sections left the head has eight horns"
     );
     cut(&mut run, 2);
     assert_eq!(
-        sides(&run),
+        horns(&run),
         5.0,
-        "with two sections left the head has five sides"
+        "with two sections left the head has five horns"
     );
 }

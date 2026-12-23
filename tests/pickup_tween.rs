@@ -65,7 +65,7 @@ fn pickup_appears_pauses_and_reaches_its_authored_scale() {
     // The glow waited for the appearance, then breathes between its two ends
     // for as long as the pickup lasts.
     let alpha = |run: &Run| {
-        run.world.get(entity).expect("pickup").components["sindri.shape"]["fill"][3]
+        run.world.get(entity).expect("pickup").components["sindri.sprite"]["shader_params"][2]
             .as_f64()
             .expect("an alpha")
     };

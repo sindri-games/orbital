@@ -1,5 +1,5 @@
 // A short-lived combat pickup from the reference powerup economy.
-// kind: 0 repair, 1 pulse, 2 overdrive.
+// kind: 0 repair, 1 pulse, 2 overdrive, 3 a cache, which is a whole level.
 script Powerup {
     @export let pulse: Prefab;
     @export let kind: number = 0.0;
@@ -8,6 +8,7 @@ script Powerup {
     @export let attraction_radius: number = 4.2;
     @export let attraction_speed: number = 4.2;
 
+    var ship: Entity = null;
     var age: number = 0.0;
     var appearance: Vec3Tween = null;
     // The glow's breathing: up and back for as long as the pickup lasts, from
@@ -15,6 +16,7 @@ script Powerup {
     var glow: NumberTween = null;
 
     fn start() {
+        this.ship = World.find("Player");
         let full_scale = this.transform.scale;
         this.appearance = Tween.vec3(Vec3(full_scale.x * 0.35, full_scale.y * 0.35, full_scale.z), full_scale, 0.18, "ease-out");
         this.transform.scale = Tween.vec3_value(this.appearance);
@@ -24,7 +26,9 @@ script Powerup {
         Tween.after(this.glow, this.appearance);
         if this.kind == 0.0 { tint(0.46, 1.0, 0.64); }
         else if this.kind == 1.0 { tint(0.34, 0.86, 1.0); }
-        else { tint(1.0, 0.68, 0.24); }
+        else if this.kind == 2.0 { tint(1.0, 0.58, 0.16); }
+        else { tint(1.0, 0.84, 0.36); }
+        this.sprite.shader_params.x = this.kind + 1.0;
     }
 
     fn update(dt: number) {
@@ -43,8 +47,8 @@ script Powerup {
             return;
         }
 
-        this.shape.fill.a = Tween.number_value(this.glow);
-        let player = World.find("Player");
+        this.sprite.shader_params.z = Tween.number_value(this.glow);
+        let player = this.ship;
         if player == null { return; }
         attract(player);
         for hit in Physics.sensor_entered() {
@@ -76,25 +80,27 @@ script Powerup {
             for shot in World.with_tag("hostile_shot") { World.despawn(shot); }
             let damage = max(4.0, Game.damage * 4.0);
             let wave = World.spawn(this.pulse);
-            let player = World.find("Player");
+            let player = this.ship;
             wave.transform.position.x = player.transform.position.x;
             wave.transform.position.y = player.transform.position.y;
             World.set_property(wave, "damage", damage);
-        } else {
+        } else if this.kind == 2.0 {
             Game.overdrive = max(Game.overdrive, 8.0);
+            Callout.emit("OVERDRIVE", 1.0);
+        } else {
+            Game.caches += 1.0;
+            Game.cores += Game.next_level;
         }
+        Boom.emit(this.transform.position.x, this.transform.position.y, 2.4, this.sprite.tint.r, this.sprite.tint.g, this.sprite.tint.b);
         Effects.burst(this.entity);
-        Audio.play("audio/upgrade.wav", 0.4);
+        Audio.play("audio/pickup.wav", 0.5);
         World.despawn(this.entity);
     }
 
     fn tint(r: number, g: number, b: number) {
-        this.shape.stroke.r = r;
-        this.shape.stroke.g = g;
-        this.shape.stroke.b = b;
-        this.shape.fill.r = r;
-        this.shape.fill.g = g;
-        this.shape.fill.b = b;
+        this.sprite.tint.r = r;
+        this.sprite.tint.g = g;
+        this.sprite.tint.b = b;
     }
 }
 

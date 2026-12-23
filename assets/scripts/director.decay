@@ -1,5 +1,8 @@
 // Owns Last Stand campaign timing and spawning. Reference details and deliberate
 // parity gaps live in docs/last-stand-reference-parity.md.
+// More hostiles than this at once is noise, not danger, and a slow phone.
+shared const MOST_HOSTILES: number = 80.0;
+
 script Director {
     @export let drifter: Prefab;
     @export let charger: Prefab;
@@ -21,6 +24,7 @@ script Director {
     @export let leviathan: Prefab;
     @export let last_light: Prefab;
     @export let aegis: Prefab;
+    @export let powerup: Prefab;
     @export let wave_gap: number = 6.0;
     @export let boss_at: number = 180.0;
     @export let first_boss_at: number = 60.0;
@@ -53,6 +57,9 @@ script Director {
     var last_boss: number = -1.0;
     var previous_boss: number = -1.0;
     var was_state: number = -1.0;
+    var hold: number = 0.0;
+    var next_formation: number = 24.0;
+    var last_formation: number = -1.0;
 
     fn start() {
         this.title = World.find("Title");
@@ -78,7 +85,7 @@ script Director {
         // same run: the same director, the same upgrades, the same death.
         prepare_loadout();
         Game.menu_page = 0.0;
-        Game.rerolls_left = 2.0;
+        Game.rerolls_left = 2.0 + refit(5.0);
         Game.reroll_request = false;
         this.boss_was_alive = 0.0;
         this.rush_index = Game.rush_from;
@@ -110,6 +117,16 @@ script Director {
         Game.kills_since_repair = 0.0;
         Game.powerups_dropped = 0.0;
         Game.overdrive = 0.0;
+        Game.surge = refit(4.0) * 0.15;
+        Game.ultimate_left = 0.0;
+        Game.surges_used = 0.0;
+        Game.chain_best = 0.0;
+        Game.grazes = 0.0;
+        Game.cache_owed = 0.0;
+        Game.cores_run = 0.0;
+        this.hold = 0.0;
+        this.next_formation = 24.0;
+        this.last_formation = -1.0;
         this.event_next = 42.0;
         this.event_left = 0.0;
         Game.event = 0.0;
@@ -149,7 +166,19 @@ script Director {
         for entity in World.with_tag(tag) { World.despawn(entity); }
     }
 
+    // Weight: the field stands still for a few frames. Only what is playing is
+    // held, so a pause or a choice is never shortened by one.
+    on Hitstop(seconds) {
+        if Game.reduced_motion || (Game.run_state != 1.0 && Game.run_state != 5.0) { return; }
+        this.hold = min(0.2, max(this.hold, seconds));
+        Game.run_state = 5.0;
+    }
+
     fn update(dt: number) {
+        if Game.run_state == 5.0 {
+            this.hold -= dt;
+            if this.hold <= 0.0 { Game.run_state = 1.0; }
+        }
         let state = Game.run_state;
         if state != this.was_state {
             this.was_state = state;
@@ -165,6 +194,11 @@ script Director {
             return;
         }
         if state == 4.0 {
+            if Game.request_overtime > 0.0 {
+                Game.request_overtime = 0.0;
+                if Game.victory > 0.0 && Game.mode == 0.0 { hold_the_line(); }
+                return;
+            }
             if Game.request_start > 0.0 {
                 Game.request_start = 0.0;
                 begin();
@@ -173,7 +207,7 @@ script Director {
         }
         if Input.just_pressed("Escape") || Gamepad.just_pressed(0.0, "start") {
             if state == 3.0 && Game.menu_page > 0.0 { Game.menu_page = 0.0; return; }
-            if state == 1.0 { Game.run_state = 3.0; }
+            if state == 1.0 || state == 5.0 { Game.run_state = 3.0; }
             else if state == 3.0 { Game.run_state = 1.0; }
         }
         if state != 1.0 { return; }
@@ -184,10 +218,17 @@ script Director {
         }
 
         this.elapsed += dt;
+        if Game.skip_to > 0.0 {
+            this.elapsed = Game.skip_to;
+            this.next_boss = max(this.next_boss, Game.skip_to + 20.0);
+            Game.skip_to = 0.0;
+        }
         Game.elapsed = this.elapsed;
         publish_sector();
         update_events(dt);
-        if this.elapsed >= this.run_limit && rushing() <= 0.0 {
+        send_caches();
+        if Game.overtime > 0.0 { deepen(); }
+        else if this.elapsed >= this.run_limit && rushing() <= 0.0 {
             this.elapsed = this.run_limit;
             Game.elapsed = this.run_limit;
             Game.victory = 1.0;
@@ -248,10 +289,16 @@ script Director {
             return;
         }
 
+        if this.elapsed >= this.next_formation {
+            // Closer together as the run goes on: every 26 seconds, down to 13.
+            this.next_formation = this.elapsed + max(13.0, 26.0 - this.elapsed * 0.02) * Random.range(0.85, 1.15);
+            send_formation();
+        }
+
         this.spawn_timer -= dt;
         let rate = spawn_rate();
         while this.spawn_timer <= 0.0 {
-            spawn_one();
+            if crowd() < MOST_HOSTILES { spawn_one(); }
             this.spawn_timer += rate;
         }
     }
@@ -279,8 +326,7 @@ script Director {
         Game.nullified = 0.0;
         settle_sortie();
         let score = Game.score;
-        if score > Save.number("best_score", 0.0) { Save.set_number("best_score", score); }
-        Save.set_number("total_kills", Save.number("total_kills", 0.0) + Game.kills);
+        if score > Save.number("best_score", 0.0) { Save.set_number("best_score", floor(score)); }
         clear_tag("enemy");
         clear_tag("player_damage");
         clear_tag("mine");
@@ -288,6 +334,113 @@ script Director {
         clear_tag("hazard");
         clear_tag("powerup");
         clear_tag("drop_roll");
+    }
+
+    // Past the ten minutes the corridor needed. Nobody is waiting for you any
+    // more; the only question is how long.
+    fn hold_the_line() {
+        Save.set_number("settled_sortie", -1.0);
+        Game.overtime = 1.0;
+        Game.victory = 0.0;
+        Game.hp = Game.max_hp;
+        Game.surge = 1.0;
+        this.next_boss = this.elapsed + 15.0;
+        this.event_next = this.elapsed + 25.0;
+        this.next_formation = this.elapsed + 5.0;
+        Game.run_state = 1.0;
+        Callout.emit("HOLD THE LINE", 3.0);
+    }
+
+    // Overtime has no end, so it gets steadily worse until it does.
+    fn deepen() {
+        let over = max(0.0, this.elapsed - this.run_limit) / 60.0;
+        let tier = max(0.0, Game.run_difficulty - 2.0);
+        Game.threat_hull = (1.0 + tier * 0.09) * (1.0 + over * 0.22 + over * over * 0.02);
+        Game.event_hurt = max(Game.event_hurt, 1.0 + over * 0.10);
+    }
+
+    fn crowd() -> number { return World.with_tag("enemy").length; }
+
+    // A chain's reward or a convoy's cargo, set down where it was won.
+    fn send_caches() {
+        while Game.cache_owed > 0.0 {
+            Game.cache_owed -= 1.0;
+            let cache = World.spawn(this.powerup);
+            World.set_property(cache, "kind", 3.0);
+            World.set_property(cache, "life", 24.0);
+            let half_x = visible_half_x(VIEW_SIZE) - 1.0;
+            let half_y = visible_half_y(VIEW_SIZE) - 1.0;
+            cache.transform.position.x = clamp(Game.cache_x, -half_x, half_x);
+            cache.transform.position.y = clamp(Game.cache_y, -half_y, half_y);
+        }
+    }
+
+    // Hostiles that arrive as a shape rather than as weather. Each asks
+    // something different of the pilot: a ring wants a hole punched in it, a
+    // wall wants outrunning, a wedge sidestepping, pincers a way out, and a
+    // convoy wants chasing. Never the same one twice running.
+    fn send_formation() {
+        if crowd() > MOST_HOSTILES * 0.6 { return; }
+        var shape: number = Random.int(0.0, 4.0);
+        if shape == this.last_formation { shape = (shape + 1.0) % 5.0; }
+        this.last_formation = shape;
+        let count = min(18.0, 7.0 + floor(this.elapsed / 45.0));
+        let kind = formation_kind();
+        let heading = Random.range(0.0, 6.2831853);
+        if shape == 0.0 {
+            Callout.emit("ENCIRCLED", 0.0);
+            for index in 0..(count + 4.0) {
+                place_towards(spawn_roster(kind), heading + 6.2831853 * index / (count + 4.0), 0.0, 0.0);
+            }
+        } else if shape == 1.0 {
+            Callout.emit("WALL", 0.0);
+            for index in 0..count {
+                place_towards(spawn_roster(kind), heading, (index - (count - 1.0) * 0.5) * 0.95, 0.0);
+            }
+        } else if shape == 2.0 {
+            Callout.emit("WEDGE", 0.0);
+            for index in 0..count {
+                let side = index - (count - 1.0) * 0.5;
+                place_towards(spawn_roster(kind), heading, side * 0.62, abs(side) * 0.7);
+            }
+        } else if shape == 3.0 {
+            Callout.emit("PINCERS", 0.0);
+            for index in 0..count {
+                let half = index % 2.0;
+                place_towards(spawn_roster(kind), heading + half * 3.14159265,
+                              (floor(index / 2.0) - (count - 2.0) * 0.25) * 0.85, 0.0);
+            }
+        } else {
+            Callout.emit("CONVOY / TAKE IT", 1.0);
+            let head = spawn_roster(3.0);
+            World.set_property(head, "convoy", 1.0);
+            World.set_property(head, "elite", 1.0);
+            World.set_property(head, "elite_trait", 3.0);
+            World.set_property(head, "health", 16.0 + this.elapsed * 0.10);
+            World.set_property(head, "worth", 60.0);
+            place_towards(head, heading, 0.0, 0.0);
+            for index in 0..(4.0 + floor(count * 0.4)) {
+                place_towards(spawn_roster(kind), heading, (index % 3.0 - 1.0) * 1.1, 1.1 + floor(index / 3.0));
+            }
+        }
+    }
+
+    // A formation is one kind of hull, from those met so far that close in.
+    fn formation_kind() -> number {
+        let roll = Random.value();
+        if this.elapsed >= 285.0 && roll < 0.35 { return 7.0; }
+        if this.elapsed >= 170.0 && roll < 0.55 { return 4.0; }
+        if this.elapsed >= 35.0 && roll < 0.78 { return 1.0; }
+        return 0.0;
+    }
+
+    // Outside the frame in one direction, then along the edge and further out.
+    fn place_towards(enemy: Entity, heading: number, along: number, back: number) {
+        let dx = cos(heading);
+        let dy = sin(heading);
+        let reach = min(spawn_ring_x() / max(abs(dx), 0.0001), spawn_ring_y() / max(abs(dy), 0.0001)) + back;
+        enemy.transform.position.x = dx * reach - dy * along;
+        enemy.transform.position.y = dy * reach + dx * along;
     }
 
     fn spawn_rate() -> number {
@@ -310,7 +463,7 @@ script Director {
                 apply_event(0.0);
                 this.event_next = this.elapsed + Random.range(38.0, 60.0);
             }
-        } else if this.elapsed >= this.event_next && this.elapsed < 560.0 {
+        } else if this.elapsed >= this.event_next && (this.elapsed < 560.0 || Game.overtime > 0.0) {
             let id = Random.int(1.0, 6.0);
             Game.event = id;
             Game.event_shown = id;
@@ -346,7 +499,7 @@ script Director {
             place(enemy);
             return;
         }
-        spawn_roster(slot);
+        place(spawn_roster(slot));
     }
 
     fn unlocked_count() -> number {
@@ -367,7 +520,7 @@ script Director {
         return 1.0;
     }
 
-    fn spawn_roster(kind: number) {
+    fn spawn_roster(kind: number) -> Entity {
         Save.set_flag("enemy_seen_" + kind, true);
         let enemy = World.spawn(this.drifter);
         World.set_property(enemy, "kind", kind);
@@ -386,7 +539,7 @@ script Director {
         else if kind == 13.0 { configure(enemy, 0.92, 8.0, 7.75, 1.8); }
         else { configure(enemy, 2.02, 6.0, 7.25, 1.7); }
         make_elite(enemy, false);
-        place(enemy);
+        return enemy;
     }
 
     // The table above was converted from the original at about 41.5 px per

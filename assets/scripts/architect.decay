@@ -38,9 +38,9 @@ script Architect {
 
     fn tint() {
         // The original's #72f4ff, in the linear light the renderer blends in.
-        this.shape.fill.r = 0.1683;
-        this.shape.fill.g = 0.9047;
-        this.shape.fill.b = 1.0;
+        this.sprite.tint.r = 0.1683;
+        this.sprite.tint.g = 0.9047;
+        this.sprite.tint.b = 1.0;
     }
 
     fn update(dt: number) {
@@ -48,6 +48,7 @@ script Architect {
             Physics.set_velocity(this.entity, 0.0, 0.0);
             return;
         }
+        this.hazard_damage += World.take_signal("hazard_damage");
         if this.hazard_damage > 0.0 {
             this.hp -= this.hazard_damage;
             this.hazard_damage = 0.0;
@@ -72,6 +73,7 @@ script Architect {
         }
 
         receive_hits(player, dx, dy, far);
+        dress_boss(this.entity, this.phase_flash);
         Game.boss_hp = max(this.hp, 0.0);
         if this.hp <= 0.0 { die(); }
     }
@@ -81,6 +83,7 @@ script Architect {
         if share <= 0.56 { this.phase = 2.0; } else { this.phase = 1.0; }
         if this.phase != this.previous_phase {
             this.previous_phase = this.phase;
+            BossPhase.emit(this.transform.position.x, this.transform.position.y);
             this.phase_flash = 0.55;
             this.attack = 0.28;
             this.special = 0.75;
@@ -89,9 +92,9 @@ script Architect {
         }
         if this.phase_flash > 0.0 {
             this.phase_flash -= dt;
-            this.shape.fill.r = 1.0;
-            this.shape.fill.g = 1.0;
-            this.shape.fill.b = 1.0;
+            this.sprite.tint.r = 1.0;
+            this.sprite.tint.g = 1.0;
+            this.sprite.tint.b = 1.0;
         } else {
             tint();
         }
@@ -179,6 +182,7 @@ script Architect {
     }
 
     fn die() {
+        BossDown.emit(this.transform.position.x, this.transform.position.y, this.sprite.shader_params.x);
         if this.death_burst_damage > 0.0 {
             let wave = World.spawn(this.death_burst);
             wave.transform.position.x = this.transform.position.x;

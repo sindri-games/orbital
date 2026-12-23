@@ -18,7 +18,7 @@ fn heat(run: &Run, charger: EntityId) -> f64 {
     run.world
         .get(charger)
         .expect("the charger is there")
-        .components["sindri.shape"]["fill"][2]
+        .components["sindri.sprite"]["tint"][2]
         .as_f64()
         .map_or(0.0, |blue| (blue - AMBER_BLUE) / (1.0 - AMBER_BLUE))
 }

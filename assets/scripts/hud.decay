@@ -40,6 +40,16 @@ script Hud {
     var previous_boss_hp: number = 0.0;
     var boss_hit: number = 0.0;
     var hud_clock: number = 0.0;
+    var chain_panel: Entity = null;
+    var chain_mult: Entity = null;
+    var chain_words: Entity = null;
+    var chain_bar: Entity = null;
+    var shown_chain: number = -1.0;
+    var chain_pop: number = 0.0;
+    var callout: Entity = null;
+    var callout_age: number = 99.0;
+    var callout_rank: number = 0.0;
+    var shown_score: number = 0.0;
     var shown_second: number = -1.0;
 
     fn start() {
@@ -60,22 +70,18 @@ script Hud {
         this.event_title = World.find("EventTitle");
         this.event_body = World.find("EventText");
         this.pilot = World.find("HudPilot");
+        this.chain_panel = World.find("ChainPanel");
+        this.chain_mult = World.find("ChainMult");
+        this.chain_words = World.find("ChainName");
+        this.chain_bar = World.find("ChainBar");
+        this.callout = World.find("Callout");
         this.callsign = World.find("TitleCallsign");
 
         let health_bar = this.health_bar;
         let cores_bar = this.cores_bar;
         let health_text = this.health_text;
-        // The scene and the stylesheet already place this HUD, and they place
-        // it well: the player's own state along the bottom left, and the sector,
-        // clock, level and score across the top. This variant trusts that.
-        //
-        // It used to be overridden here, with the meters and the health label
-        // hauled up to hard-coded positions taken from the game Orbital Last
-        // Stand recreates -- which put them in the top left, on top of the
-        // sector name, where two pieces of text were drawn over each other. That
-        // fidelity is worth keeping and it is kept: the original still has those
-        // positions, and `hud_parity` still pins them. This copy exists to look
-        // its best rather than to match, so here the authored layout wins.
+        // The stylesheet places everything; this script only ever writes
+        // values, and scales something for a moment to say it changed.
         this.health_bar_scale_x = health_bar.transform.scale.x;
         this.health_bar_scale_y = health_bar.transform.scale.y;
         this.cores_bar_scale_y = cores_bar.transform.scale.y;
@@ -88,8 +94,8 @@ script Hud {
         this.boss_panel_scale_y = boss_panel.transform.scale.y;
 
         Ui.set_text(this.health_text, "HULL  {}/{}");
-        Ui.set_text(this.level, "LV {}");
-        Ui.set_text(this.cores_text, "XP  {}/{}");
+        Ui.set_text(this.level, "LEVEL {}");
+        Ui.set_text(this.cores_text, "{.0} / {.0}");
         Ui.set_text(this.score, "{}");
         World.set_active(this.sector, true);
         update_sector();
@@ -99,7 +105,11 @@ script Hud {
         this.hud_clock += dt;
         show_pilot();
         apply_compact();
-        Ui.set_number(this.score, Game.score);
+        // The score rolls up to what it is, so a big kill is seen arriving.
+        if Game.score < this.shown_score { this.shown_score = 0.0; }
+        this.shown_score += (Game.score - this.shown_score) * min(1.0, dt * 10.0);
+        if Game.score - this.shown_score < 1.0 { this.shown_score = Game.score; }
+        Ui.set_number(this.score, floor(this.shown_score));
         Ui.set_number(this.level, Game.level);
 
         // Written when the second changes, not every frame.
@@ -148,6 +158,52 @@ script Hud {
 
         update_boss(dt);
         update_event();
+        update_chain(dt);
+        update_callout(dt);
+    }
+
+    // Shown from the first tier: a chain of three is not yet news.
+    fn update_chain(dt: number) {
+        let links = Game.chain;
+        let up = links >= 6.0;
+        World.set_active(this.chain_panel, up);
+        if !up { this.shown_chain = -1.0; return; }
+        if links != this.shown_chain {
+            this.shown_chain = links;
+            this.chain_pop = 1.0;
+            let tier = chain_tier(links);
+            Ui.set_text(this.chain_mult, "x" + Game.chain_mult.fixed(1));
+            if tier > 0.0 { Ui.set_text(this.chain_words, chain_name(tier) + "  " + links); }
+            else { Ui.set_text(this.chain_words, "CHAIN  " + links); }
+        }
+        this.chain_pop = max(0.0, this.chain_pop - dt * 7.0);
+        let grow = 1.0 + this.chain_pop * 0.10;
+        let words = this.chain_mult;
+        words.transform.scale.x = grow;
+        words.transform.scale.y = grow;
+        Ui.set_fill(this.chain_bar, clamp(Game.chain_left / max(0.1, Game.chain_window), 0.0, 1.0));
+    }
+
+    on Callout(words, rank) {
+        if this.callout_age < 0.7 && rank < this.callout_rank { return; }
+        this.callout_age = 0.0;
+        this.callout_rank = rank;
+        Ui.set_text(this.callout, words);
+    }
+
+    fn update_callout(dt: number) {
+        this.callout_age += dt;
+        let up = this.callout_age < 1.5 && flying();
+        World.set_active(this.callout, up);
+        if !up { return; }
+        // Slams in from oversized, sits, and goes.
+        let slam = max(0.0, 1.0 - this.callout_age * 7.0);
+        var size = 0.62 + this.callout_rank * 0.13 + slam * slam * 0.8;
+        if Game.reduced_motion { size = 0.62 + this.callout_rank * 0.13; }
+        size *= clamp((1.5 - this.callout_age) * 5.0, 0.0, 1.0);
+        let words = this.callout;
+        words.transform.scale.x = size;
+        words.transform.scale.y = size;
     }
 
     fn animate_player_health() {

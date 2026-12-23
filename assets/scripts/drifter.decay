@@ -9,28 +9,30 @@ script Drifter {
     @export let touch_damage: number = 1.0;
     @export let elite: number = 0.0;
     @export let elite_trait: number = 0.0;
+    // The head of a convoy: worth a cache to whoever takes it.
+    @export let convoy: number = 0.0;
     @export var hazard_damage: number = 0.0;
     @export let core: Prefab;
     @export let death_burst: Prefab;
     @export let shot: Prefab;
     @export let drop_roll: Prefab;
-    @export let elite_shell: Prefab;
-    @export let elite_ring: Prefab;
-    @export let arc_mark: Prefab;
-    @export let phaser_mark: Prefab;
-    @export let prong_mark: Prefab;
 
+    // Looked up once: finding a thing by name walks the whole world, and a
+    // hundred of these asking every frame was most of a crowded frame.
+    var ship: Entity = null;
     var hp: number = 0.0;
     var death_burst_damage: number = 0.0;
     var attack: number = 1.2;
     var clock: number = 0.0;
     var phase_offset: number = 0.0;
     var burrow: number = 0.0;
-    // The body is a filled polygon in the archetype's own colour, as the
-    // original draws it. A hit whitens it for a moment; burrowing and phasing
-    // fade it. Everything that changes how it looks writes these, and `paint`
-    // turns them into the shape once a frame.
-    var sides: number = 5.0;
+    // Being knocked about: a push that hits and pulls add to and time wears
+    // off, on top of wherever it was going.
+    var kick_x: number = 0.0;
+    var kick_y: number = 0.0;
+    var weight: number = 1.0;
+    // `shaders/hull.wgsl` draws the archetype; these are the colour, how
+    // solid it is, and the heat a hit leaves. `paint` hands them over.
     var body_r: number = 1.0;
     var body_g: number = 0.5;
     var body_b: number = 0.4;
@@ -38,15 +40,15 @@ script Drifter {
     var flash: number = 0.0;
 
     fn start() {
+        this.ship = World.find("Player");
         let late = max(0.0, Game.elapsed - 180.0);
-        this.hp = this.health * (1.0 + late * 0.0014);
+        this.hp = this.health * (1.0 + late * 0.0014) * Game.threat_hull;
         this.attack = Random.range(0.35, 1.1);
         this.clock = 0.0;
         this.phase_offset = Random.range(0.0, 6.2831853);
-        this.transform.rotation_z = this.phase_offset;
+        this.weight = sqrt(max(1.0, this.health));
+        face_player(1.0);
         apply_reference_visual();
-        spawn_reference_mark();
-        spawn_elite_visuals();
     }
 
     fn update(dt: number) {
@@ -55,20 +57,24 @@ script Drifter {
             return;
         }
         this.clock += dt;
-        // Physics owns translation but the reference owns the visual heading:
-        // every enemy spins at 0.6 rad/s with a per-instance phase offset.
-        this.transform.rotation_z = this.phase_offset + this.clock * 0.6;
-        this.flash = max(0.0, this.flash - dt * 9.0);
+        // Physics owns where it is; its nose follows the ship it is hunting.
+        face_player(dt * 7.0);
+        this.flash = max(0.0, this.flash - dt * 8.0);
         paint();
+        let wear = max(0.0, 1.0 - dt * 7.0);
+        this.kick_x = this.kick_x * wear + World.take_signal("shove_x");
+        this.kick_y = this.kick_y * wear + World.take_signal("shove_y");
+        this.hazard_damage += World.take_signal("hazard_damage");
         if this.hazard_damage > 0.0 {
             this.hp -= this.hazard_damage;
             this.hazard_damage = 0.0;
+            this.flash = max(this.flash, 0.5);
             if this.hp <= 0.0 {
                 die();
                 return;
             }
         }
-        let player = World.find("Player");
+        let player = this.ship;
         if player == null {
             return;
         }
@@ -117,9 +123,21 @@ script Drifter {
         if this.hp <= 0.0 { die(); }
     }
 
+    fn drive(vx: number, vy: number) {
+        Physics.set_velocity(this.entity, vx + this.kick_x, vy + this.kick_y);
+    }
+
+    fn face_player(share: number) {
+        let player = this.ship;
+        if player == null { return; }
+        let want = atan2(player.transform.position.y - this.transform.position.y,
+                         player.transform.position.x - this.transform.position.x) - 1.5707963;
+        this.transform.rotation_z = turn_towards(this.transform.rotation_z, want, share);
+    }
+
     fn chase(dx: number, dy: number, far: number, scale: number) {
         if far > 0.001 {
-            Physics.set_velocity(this.entity, dx / far * this.speed * scale * Game.event_enemy_speed,
+            drive( dx / far * this.speed * scale * Game.event_enemy_speed,
                                  dy / far * this.speed * scale * Game.event_enemy_speed);
         }
     }
@@ -127,7 +145,7 @@ script Drifter {
     fn wobble_chase(dx: number, dy: number, far: number, scale: number) {
         if far <= 0.001 { return; }
         let tangent = sin(this.clock * 5.0) * 0.42;
-        Physics.set_velocity(this.entity,
+        drive(
             (dx / far - dy / far * tangent) * this.speed * scale * Game.event_enemy_speed,
             (dy / far + dx / far * tangent) * this.speed * scale * Game.event_enemy_speed);
     }
@@ -139,7 +157,7 @@ script Drifter {
         if far < target - 0.5 { radial = -0.65; }
         let nx = dx / far;
         let ny = dy / far;
-        Physics.set_velocity(this.entity,
+        drive(
             (nx * radial - ny * tangent) * this.speed * Game.event_enemy_speed,
             (ny * radial + nx * tangent) * this.speed * Game.event_enemy_speed);
     }
@@ -239,12 +257,21 @@ script Drifter {
             if this.hp > 0.0 {
                 let damage = damage_from(hit);
                 this.hp -= damage;
-                if damage > 0.0 { this.flash = 1.0; }
+                if damage > 0.0 { this.flash = 1.0; recoil(hit); }
                 if this.hp <= 0.0 && World.property_number(hit, "nova", 0.0) > 0.0 {
                     this.death_burst_damage = damage * 0.3;
                 }
             }
         }
+    }
+
+    // A round shoves what it hits along its own way, heavy things less.
+    fn recoil(hit: Entity) {
+        let dx = this.transform.position.x - hit.transform.position.x;
+        let dy = this.transform.position.y - hit.transform.position.y;
+        let far = max(0.05, sqrt(dx * dx + dy * dy));
+        this.kick_x += dx / far * 2.6 / this.weight;
+        this.kick_y += dy / far * 2.6 / this.weight;
     }
 
     fn is_visible() -> bool {
@@ -259,107 +286,46 @@ script Drifter {
                this.transform.position.y - radius <= half_y;
     }
 
+    // The roster's colours, in the linear light the renderer blends in.
     fn apply_reference_visual() {
-        // Reference renderer side counts and colours, translated to our numeric
-        // roster order. The colours are the original's sRGB hex values in the
-        // linear space the renderer blends in, so they arrive on screen as
-        // the same hex.
-        if this.kind == 0.0 { set_visual(5.0, 1.0000, 0.2307, 0.1144); }
-        else if this.kind == 1.0 { set_visual(5.0, 1.0000, 0.1590, 0.1022); }
-        else if this.kind == 3.0 { set_visual(6.0, 1.0000, 0.1144, 0.1746); }
-        else if this.kind == 4.0 { set_visual(4.0, 0.6795, 0.1529, 1.0000); }
-        else if this.kind == 5.0 { set_visual(6.0, 0.3864, 0.2016, 1.0000); }
-        else if this.kind == 6.0 { set_visual(6.0, 0.1779, 0.6795, 1.0000); }
-        else if this.kind == 7.0 { set_visual(3.0, 0.2664, 1.0000, 0.6240); }
-        else if this.kind == 8.0 { set_visual(7.0, 0.1221, 0.9047, 0.6308); }
-        else if this.kind == 9.0 { set_visual(6.0, 1.0000, 0.8631, 0.2270); }
-        else if this.kind == 10.0 { set_visual(7.0, 0.2832, 0.3613, 1.0000); }
-        else if this.kind == 11.0 { set_visual(4.0, 1.0000, 0.3140, 0.1470); }
-        else if this.kind == 12.0 { set_visual(5.0, 1.0000, 0.1683, 0.4678); }
-        else if this.kind == 13.0 { set_visual(6.0, 0.1301, 0.8796, 1.0000); }
-        else { set_visual(3.0, 0.6867, 0.3515, 1.0000); }
+        if this.kind == 0.0 { set_visual(1.0000, 0.2307, 0.1144); }
+        else if this.kind == 1.0 { set_visual(1.0000, 0.1590, 0.1022); }
+        else if this.kind == 3.0 { set_visual(1.0000, 0.1144, 0.1746); }
+        else if this.kind == 4.0 { set_visual(0.6795, 0.1529, 1.0000); }
+        else if this.kind == 5.0 { set_visual(0.3864, 0.2016, 1.0000); }
+        else if this.kind == 6.0 { set_visual(0.9500, 0.4200, 0.1000); }
+        else if this.kind == 7.0 { set_visual(0.8600, 0.9000, 0.1200); }
+        else if this.kind == 8.0 { set_visual(0.9047, 0.6308, 0.1221); }
+        else if this.kind == 9.0 { set_visual(1.0000, 0.8631, 0.2270); }
+        else if this.kind == 10.0 { set_visual(0.4400, 0.3000, 1.0000); }
+        else if this.kind == 11.0 { set_visual(1.0000, 0.3140, 0.1470); }
+        else if this.kind == 12.0 { set_visual(1.0000, 0.1683, 0.4678); }
+        else if this.kind == 13.0 { set_visual(1.0000, 0.5000, 0.3600); }
+        else { set_visual(0.6867, 0.3515, 1.0000); }
+        this.sprite.shader_params.x = this.kind;
+        this.sprite.shader_params.y = this.phase_offset * 3.0;
+        if this.elite > 0.0 {
+            this.sprite.shader_params.w = this.elite_trait + 1.0;
+            this.transform.scale.x *= 1.35;
+            this.transform.scale.y *= 1.35;
+        }
     }
 
-    fn set_visual(sides: number, r: number, g: number, b: number) {
-        this.sides = sides;
-        this.shape.count = sides;
+    fn set_visual(r: number, g: number, b: number) {
         this.body_r = r;
         this.body_g = g;
         this.body_b = b;
         paint();
     }
 
-    // The fill is the archetype's colour, whitened by a hit; the rim is the
-    // same colour lifted towards white, so the silhouette holds its edge
-    // against a bright explosion behind it.
     fn paint() {
-        var white = this.flash;
-        if Game.reduced_flashes { white *= 0.15; }
-        this.shape.fill.r = this.body_r + (1.0 - this.body_r) * white;
-        this.shape.fill.g = this.body_g + (1.0 - this.body_g) * white;
-        this.shape.fill.b = this.body_b + (1.0 - this.body_b) * white;
-        this.shape.fill.a = this.body_alpha;
-        this.shape.stroke.r = this.body_r + (1.0 - this.body_r) * 0.45;
-        this.shape.stroke.g = this.body_g + (1.0 - this.body_g) * 0.45;
-        this.shape.stroke.b = this.body_b + (1.0 - this.body_b) * 0.45;
-        this.shape.stroke.a = this.body_alpha * 0.9;
-    }
-
-    fn spawn_reference_mark() {
-        if this.kind == 3.0 {
-            spawn_arc_mark(4.0);
-        } else if this.kind == 5.0 {
-            spawn_radial_prongs(1.0, 4.0);
-        } else if this.kind == 8.0 {
-            spawn_arc_mark(1.0);
-        } else if this.kind == 11.0 {
-            spawn_arc_mark(2.0);
-        } else if this.kind == 12.0 {
-            spawn_arc_mark(0.0);
-        } else if this.kind == 13.0 {
-            spawn_radial_prongs(0.0, 3.0);
-        } else if this.kind == 14.0 {
-            let mark = World.spawn(this.phaser_mark);
-            World.set_parent(mark, this.entity);
-        }
-    }
-
-    fn spawn_arc_mark(mode: number) {
-        let mark = World.spawn(this.arc_mark);
-        World.set_property(mark, "mode", mode);
-        World.set_parent(mark, this.entity);
-    }
-
-    fn spawn_radial_prongs(mode: number, count: number) {
-        var slot: number = 0.0;
-        while slot < count {
-            let mark = World.spawn(this.prong_mark);
-            World.set_property(mark, "mode", mode);
-            World.set_parent(mark, this.entity);
-            let angle = slot / count * 6.2831853;
-            mark.transform.rotation_z = angle;
-            if mode == 0.0 {
-                mark.transform.position.x = cos(angle) * 1.2;
-                mark.transform.position.y = sin(angle) * 1.2;
-            } else {
-                mark.transform.position.x = cos(angle) * 0.72;
-                mark.transform.position.y = sin(angle) * 0.72;
-                mark.transform.scale.x = 0.9;
-            }
-            slot += 1.0;
-        }
-    }
-
-    fn spawn_elite_visuals() {
-        if this.elite <= 0.0 { return; }
-        let shell = World.spawn(this.elite_shell);
-        World.set_property(shell, "sides", this.sides);
-        World.set_property(shell, "trait", this.elite_trait);
-        World.set_parent(shell, this.entity);
-        let ring = World.spawn(this.elite_ring);
-        World.set_property(ring, "sides", this.sides);
-        World.set_property(ring, "trait", this.elite_trait);
-        World.set_parent(ring, this.entity);
+        var heat = this.flash;
+        if Game.reduced_flashes { heat *= 0.15; }
+        this.sprite.tint.r = this.body_r;
+        this.sprite.tint.g = this.body_g;
+        this.sprite.tint.b = this.body_b;
+        this.sprite.tint.a = this.body_alpha;
+        this.sprite.shader_params.z = heat;
     }
 
     fn damage_from(hit: Entity) -> number {
@@ -372,9 +338,14 @@ script Drifter {
     fn die() {
         burst_on_death();
         Effects.burst(this.entity);
-        Audio.play("audio/kill.wav", 0.3);
+        Kill.emit(this.transform.position.x, this.transform.position.y, this.weight, this.elite, this.body_r, this.body_g, this.body_b);
         Game.kills = Game.kills + 1.0;
-        Game.score = Game.score + (20.0 + this.worth) * Game.event_score;
+        Game.score = Game.score + (20.0 + this.worth) * Game.event_score * Game.chain_mult;
+        if this.convoy > 0.0 {
+            Game.cache_owed += 1.0;
+            Game.cache_x = this.transform.position.x;
+            Game.cache_y = this.transform.position.y;
+        }
         let drop = World.spawn(this.core);
         drop.transform.position.x = this.transform.position.x;
         drop.transform.position.y = this.transform.position.y;

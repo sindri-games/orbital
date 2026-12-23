@@ -7,14 +7,15 @@ script HazardBeam {
     @export let side: number = 1.0;
     @export let warning: number = 1.05;
     @export let active_for: number = 0.55;
-    @export let player_dps: number = 4.5;
     @export let enemy_dps: number = 3.4;
     @export let flare_enemy_dps: number = 1.2;
 
+    var ship: Entity = null;
     var warn_left: number = 0.0;
     var active_left: number = 0.0;
 
     fn start() {
+        this.ship = World.find("Player");
         this.warn_left = this.warning;
         this.active_left = this.active_for;
         if this.mode == 2.0 {
@@ -47,20 +48,19 @@ script HazardBeam {
         this.transform.scale.x = half_x * 2.0;
         this.transform.scale.y = edge;
         if intensity <= 0.55 {
-            this.shape.fill.a = 0.0;
-            this.shape.stroke.a = 0.0;
+            this.sprite.tint.a = 0.0;
             return;
         }
         let visible = (intensity - 0.55) / 0.45;
-        this.shape.fill.a = 0.04 + visible * 0.18;
-        this.shape.stroke.a = 0.22 + visible * 0.48;
+        this.sprite.tint.a = 0.12 + visible * 0.68;
+        this.sprite.shader_params.y = half_x * 2.0;
         if intensity <= 0.82 {
             return;
         }
 
-        let player = World.find("Player");
+        let player = this.ship;
         if player != null && abs(player.transform.position.y) > safe {
-            Game.hp = Game.hp - this.player_dps * 0.6 * dt * Game.incoming_damage;
+            burn(0.9);
         }
         damage_enemies_flare(safe, dt);
     }
@@ -69,44 +69,47 @@ script HazardBeam {
         if this.warn_left > 0.0 {
             this.warn_left -= dt;
             size_warning();
-            this.shape.fill.a = 0.07;
-            this.shape.stroke.a = 0.85;
+            this.sprite.tint.a = 0.5 + 0.5 * (1.0 - this.warn_left / max(0.01, this.warning));
             return;
         }
         this.active_left -= dt;
         size_pulse();
-        this.shape.fill.a = 0.5;
-        this.shape.stroke.a = 1.0;
+        this.sprite.tint.a = min(1.0, this.active_left * 8.0);
         damage_line(dt);
         if this.active_left <= 0.0 {
             World.despawn(this.entity);
         }
     }
 
-    fn size_pulse() {
+    fn size_pulse() { lay(1.0, 1.1); }
+
+    fn size_warning() { lay(0.0, 0.42); }
+
+    // Along the whole screen and a little past it. The deadly part of the live
+    // beam is its bright middle, 0.56 across.
+    fn lay(live: number, across: number) {
+        var length = visible_half_x(VIEW_SIZE) * 2.0 + 2.0;
+        this.transform.rotation_z = 0.0;
         if this.axis == 1.0 {
-            this.transform.scale.x = 0.56;
-            this.transform.scale.y = visible_half_y(VIEW_SIZE) * 2.0 + 2.0;
-        } else {
-            this.transform.scale.x = visible_half_x(VIEW_SIZE) * 2.0 + 2.0;
-            this.transform.scale.y = 0.56;
+            length = visible_half_y(VIEW_SIZE) * 2.0 + 2.0;
+            this.transform.rotation_z = 1.5707963;
         }
+        this.transform.scale.x = length;
+        this.transform.scale.y = across;
+        this.sprite.shader_params.x = live;
+        this.sprite.shader_params.y = length / across;
     }
 
-    fn size_warning() {
-        if this.axis == 1.0 {
-            this.transform.scale.x = 0.10;
-            this.transform.scale.y = visible_half_y(VIEW_SIZE) * 2.0 + 2.0;
-        } else {
-            this.transform.scale.x = visible_half_x(VIEW_SIZE) * 2.0 + 2.0;
-            this.transform.scale.y = 0.10;
-        }
+    // A hit like any other, so it lands with a flash, a jolt and the moment's
+    // grace after it, where draining the hull killed a pilot who never saw why.
+    fn burn(amount: number) {
+        Game.player_damage_taken = max(Game.player_damage_taken, amount);
     }
 
     fn damage_line(dt: number) {
-        let player = World.find("Player");
+        let player = this.ship;
         if player != null && line_distance(player) < 0.28 {
-            Game.hp = Game.hp - this.player_dps * dt * Game.incoming_damage;
+            burn(1.3);
         }
         for enemy in World.with_tag("enemy") {
             if World.exists(enemy) && line_distance(enemy) < 0.28 {
@@ -124,24 +127,13 @@ script HazardBeam {
     }
 
     fn style_flare() {
-        this.shape.fill.r = 1.0;
-        this.shape.fill.g = 0.20;
-        this.shape.fill.b = 0.04;
-        this.shape.stroke.r = 1.0;
-        this.shape.stroke.g = 0.46;
-        this.shape.stroke.b = 0.08;
-        this.shape.dashes = 0.0;
+        this.sprite.tint = Color(1.0, 0.30, 0.05);
+        this.sprite.shader_params.z = 1.0;
+        // The shader's fire comes in from its own top edge.
+        if this.side < 0.0 { this.transform.rotation_z = 3.1415926; }
     }
 
-    fn style_pulse() {
-        this.shape.fill.r = 1.0;
-        this.shape.fill.g = 0.14;
-        this.shape.fill.b = 0.36;
-        this.shape.stroke.r = 1.0;
-        this.shape.stroke.g = 0.42;
-        this.shape.stroke.b = 0.56;
-        this.shape.dashes = 10.0;
-    }
+    fn style_pulse() { this.sprite.tint = Color(1.0, 0.14, 0.30); }
 
     fn line_distance(entity: Entity) -> number {
         if this.axis == 1.0 {
@@ -151,8 +143,7 @@ script HazardBeam {
     }
 
     fn add_enemy_damage(enemy: Entity, amount: number) {
-        let current = World.property_number(enemy, "hazard_damage", 0.0);
-        World.set_property(enemy, "hazard_damage", current + amount);
+        World.send_signal(enemy, "hazard_damage", amount);
     }
 
 }

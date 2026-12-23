@@ -1,0 +1,66 @@
+{
+  "format_version": 1,
+  "metadata": {
+    "name": "Event Horizon"
+  },
+  "entities": [
+    {
+      "id": "event-horizon",
+      "name": "Event Horizon",
+      "transform_3d": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "components": {
+        "sindri.tags": {
+          "tags": [
+            "player_field"
+          ]
+        },
+        "sindri.sprite": {
+          "texture": "textures/white.png",
+          "shader": "shaders/field.wgsl",
+          "shader_params": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "size": [
+            1.0,
+            1.0
+          ],
+          "tint": [
+            0.72,
+            0.42,
+            1.0,
+            1.0
+          ],
+          "layer": 2,
+          "unlit": true
+        },
+        "sindri.script": {
+          "source": "scripts/event-horizon.decay",
+          "script": "EventHorizon",
+          "properties": {
+            "blast": "prefabs/annihilation-pulse.prefab"
+          }
+        }
+      }
+    }
+  ]
+}

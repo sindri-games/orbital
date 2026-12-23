@@ -251,8 +251,8 @@ fn fire_lands_on_the_plates_rather_than_the_hull() {
 /// For a long time every boss but this one was a single orange gunship
 /// recoloured by a script tint, and the Aegis was too: a blue asked for once at
 /// configuration and overwritten every frame after by the cream its neighbours
-/// shared. Now it is a polygon filled in the original's cyan-blue, so the guard
-/// is that the fill is still that blue once its script has been running.
+/// shared. Now the boss shader draws it in the original's cyan-blue, so the guard
+/// is that its tint is still that blue once its script has been running.
 #[test]
 fn it_wears_its_own_hull_rather_than_a_tinted_gunship() {
     let mut run = isolated_run();
@@ -261,8 +261,9 @@ fn it_wears_its_own_hull_rather_than_a_tinted_gunship() {
         step(&mut run);
     }
 
-    let fill = run.world.get(aegis).expect("the Aegis survives").components["sindri.shape"]["fill"]
-        .clone();
+    let fill =
+        run.world.get(aegis).expect("the Aegis survives").components["sindri.sprite"]["tint"]
+            .clone();
     let channel = |index: usize| fill[index].as_f64().expect("a fill channel");
     assert!(
         channel(2) > 0.9 && channel(0) < 0.3,

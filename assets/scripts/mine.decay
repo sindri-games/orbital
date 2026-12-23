@@ -19,9 +19,6 @@ script Mine {
     fn update(dt: number) {
         if Game.run_state != 1.0 { return; }
         this.age += dt;
-        this.transform.rotation_z += dt * 1.8;
-        this.shape.dashes = 6.0;
-        this.shape.sweep_start = this.age * 0.22;
         this.spark_clock -= dt;
         if this.trail != null && this.spark_clock <= 0.0 {
             this.spark_clock = 0.11;
@@ -31,9 +28,9 @@ script Mine {
         var arm: number = this.arm_after;
         if Game.special_anchor_clock > 0.0 { arm *= 0.65; }
         if this.age < arm {
-            this.shape.fill.a = 0.2 + this.age / arm * 0.6;
+            this.sprite.shader_params.x = this.age / arm * 0.4;
         } else {
-            this.shape.fill.a = 1.0;
+            this.sprite.shader_params.x = 0.5;
             if this.tripped { detonate(); return; }
         }
         if this.age >= this.life { World.despawn(this.entity); }

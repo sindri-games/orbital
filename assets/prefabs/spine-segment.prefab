@@ -69,32 +69,8 @@
           "friction": 0.0,
           "restitution": 0.0
         },
-        "sindri.shape": {
-          "kind": "polygon",
-          "count": 6.0,
-          "fill": [
-            1.0,
-            0.296,
-            0.477,
-            0.92
-          ],
-          "stroke": [
-            1.0,
-            0.75,
-            0.82,
-            0.9
-          ],
-          "stroke_width": 0.06,
-          "corner_radius": 0.0,
-          "dashes": 0.0,
-          "dash_duty": 0.5,
-          "sweep_start": 0.0,
-          "sweep_turns": 1.0,
-          "blend": "over",
-          "layer": 3
-        },
         "sindri.effect.burst": {
-          "texture": "textures/fleck.png",
+          "texture": "textures/spark.png",
           "count": 28,
           "speed": 5.6,
           "spread": 0.62,
@@ -114,6 +90,28 @@
           "source": "scripts/spine-segment.decay",
           "script": "SpineSegment",
           "properties": {}
+        },
+        "sindri.sprite": {
+          "texture": "textures/white.png",
+          "shader": "shaders/plate.wgsl",
+          "shader_params": [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "size": [
+            1.7,
+            1.7
+          ],
+          "tint": [
+            1.0,
+            0.296,
+            0.477,
+            1.0
+          ],
+          "layer": 3,
+          "unlit": true
         }
       }
     }

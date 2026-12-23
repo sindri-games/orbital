@@ -5,7 +5,13 @@ script Module {
     @export let slot: number = 0.0;
 
     fn update(dt: number) {
-        if Game.run_state != 2.0 || !Ui.is_pressed(this.entity) { return; }
+        if Game.run_state != 2.0 { return; }
+        var chosen: bool = Ui.is_pressed(this.entity);
+        // Space is also the surge: one meant for that must not take a card the
+        // instant the cards appear.
+        if chosen && Input.just_pressed("Space") && Game.choice_age < 0.5 { chosen = false; }
+        if Input.just_pressed("Digit" + (this.slot + 1.0)) { chosen = true; }
+        if !chosen { return; }
         let index = offered_index();
         if index < 0.0 { return; }
         apply(index);

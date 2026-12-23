@@ -1,5 +1,6 @@
-// The Strider. Movement stays simple; the module catalog is allowed to make the
-// weapon system gloriously unreasonable.
+// The ship. Movement stays simple; the module catalog is allowed to make the
+// weapon system gloriously unreasonable, and the burst is a weapon too: it
+// goes through things, and what it kills gives some of it back.
 script Player {
     @export let bullet: Prefab;
     @export let mine: Prefab;
@@ -30,6 +31,8 @@ script Player {
     var drone_spawned: number = 0.0;
     var wrecking_spawned: number = 0.0;
     var prism: Entity = null;
+    var bank: number = 0.0;
+    var thrust: number = 0.0;
 
     fn start() {
         this.hurt = World.find("PlayerHurt");
@@ -70,29 +73,25 @@ script Player {
         }
     }
 
-    // The Strider's #78ebff hull, or white while it blinks.
+    // The hull's own colour, or white while it blinks. `shaders/ship.wgsl`
+    // draws the rest: which hull, how hard it burns, and how far it leans.
     fn paint_hull(white: bool) {
-        if white {
-            this.shape.fill.r = 1.0;
-            this.shape.fill.g = 1.0;
-            this.shape.fill.b = 1.0;
-        } else {
-            this.shape.fill.r = 0.1878;
-            this.shape.fill.g = 0.8308;
-            this.shape.fill.b = 1.0;
-            if Game.ship == 1.0 { this.shape.fill = Color(1.0, 0.43, 0.10); }
-            else if Game.ship == 2.0 { this.shape.fill = Color(0.1, 1.0, 0.55); }
-            else if Game.ship == 3.0 { this.shape.fill = Color(0.55, 0.24, 1.0); }
-        }
-        if Game.run_state == 0.0 || Game.run_state == 4.0 { this.shape.fill.a = 0.0; this.shape.stroke.a = 0.0; }
-        else { this.shape.fill.a = 1.0; this.shape.stroke.a = 0.9; }
+        this.sprite.tint = hull_color(Game.ship);
+        if Game.run_state == 0.0 || Game.run_state == 4.0 { this.sprite.tint.a = 0.0; }
+        var burn = this.thrust;
+        if Game.overdrive > 0.0 || Game.ultimate_left > 0.0 { burn = 1.0 + max(0.4, this.thrust * 0.6); }
+        if this.dash_time > 0.0 { burn = 2.0; }
+        this.sprite.shader_params.x = Game.ship;
+        this.sprite.shader_params.y = burn;
+        this.sprite.shader_params.z = 0.0;
+        if white { this.sprite.shader_params.z = 0.85; }
+        this.sprite.shader_params.w = this.bank;
     }
 
     fn reset_runtime() {
         this.aura_clock = 0.0;
         this.dash_time = 0.0;
         this.dash_cooldown = 0.0;
-        configure_hull();
         this.transform.position.x = 0.0;
         this.transform.position.y = 0.0;
         this.facing = 1.5707963;
@@ -117,54 +116,44 @@ script Player {
 
     fn dash(dt: number) {
         this.dash_time = max(0.0, this.dash_time - dt);
-        this.dash_cooldown = max(0.0, this.dash_cooldown - dt);
+        // Phantom: the burst comes back almost at once.
+        var pace: number = 1.0;
+        if phantom() { pace = 9.0; }
+        this.dash_cooldown = max(0.0, this.dash_cooldown - dt * pace);
         let requested = Action.pressed("burst") || Ui.is_pressed(World.find("FlightDash"));
         if requested && this.dash_cooldown <= 0.0 {
             this.dash_time = 0.18;
-            this.dash_cooldown = 3.5;
+            this.dash_cooldown = Game.dash_wait;
             this.mercy = max(this.mercy, 0.28);
             if !Game.reduced_flashes { Effects.burst(this.entity); }
-            Audio.play("audio/burst.wav", 0.28);
+            Audio.play("audio/burst.wav", 0.4);
         }
+        if this.dash_time > 0.0 { ram(dt); }
+        Game.dashing = this.dash_time;
         Game.dash_left = this.dash_cooldown;
     }
 
-    fn configure_hull() {
-        this.shape.count = 6.0;
-        if Game.ship == 1.0 {
-            World.set_shape_point(0.0, 0.0, 0.43);
-            World.set_shape_point(1.0, 0.32, 0.08);
-            World.set_shape_point(2.0, 0.28, -0.28);
-            World.set_shape_point(3.0, 0.0, -0.17);
-            World.set_shape_point(4.0, -0.28, -0.28);
-            World.set_shape_point(5.0, -0.32, 0.08);
-        } else if Game.ship == 2.0 {
-            World.set_shape_point(0.0, 0.0, 0.55);
-            World.set_shape_point(1.0, 0.13, -0.03);
-            World.set_shape_point(2.0, 0.35, -0.32);
-            World.set_shape_point(3.0, 0.0, -0.16);
-            World.set_shape_point(4.0, -0.35, -0.32);
-            World.set_shape_point(5.0, -0.13, -0.03);
-        } else if Game.ship == 3.0 {
-            World.set_shape_point(0.0, 0.0, 0.46);
-            World.set_shape_point(1.0, 0.33, -0.04);
-            World.set_shape_point(2.0, 0.21, -0.29);
-            World.set_shape_point(3.0, 0.0, -0.08);
-            World.set_shape_point(4.0, -0.21, -0.29);
-            World.set_shape_point(5.0, -0.33, -0.04);
-        } else {
-            World.set_shape_point(0.0, 0.0, 0.5004);
-            World.set_shape_point(1.0, 0.2736, -0.2448);
-            World.set_shape_point(2.0, 0.09, -0.1728);
-            World.set_shape_point(3.0, 0.0, -0.3024);
-            World.set_shape_point(4.0, -0.09, -0.1728);
-            World.set_shape_point(5.0, -0.2736, -0.2448);
+    // What the burst goes through takes it: about three and a half shots over
+    // the length of one, more while phantom.
+    fn ram(dt: number) {
+        var power = Game.damage * 20.0 * dt;
+        if phantom() { power *= 2.5; }
+        for foe in World.within_radius("enemy", this.transform.world_position, 0.95) {
+            if World.exists(foe) { World.send_signal(foe, "hazard_damage", power); }
         }
     }
 
+    on Kill(x, y, power, elite, r, g, b) {
+        if this.dash_time > 0.0 { this.dash_cooldown = max(0.0, this.dash_cooldown - 0.6); }
+    }
+
+    fn phantom() -> bool { return Game.ship == 2.0 && Game.ultimate_left > 0.0; }
+
+
     fn move(dt: number) {
         var speed = Game.move_speed;
-        if this.dash_time > 0.0 { speed *= 2.8; }
+        if phantom() { speed *= 1.35; }
+        if this.dash_time > 0.0 { speed *= 3.1; }
         var dx: number = Input.axis("A", "D") + Input.axis("ArrowLeft", "ArrowRight");
         var dy: number = Input.axis("S", "W") + Input.axis("ArrowDown", "ArrowUp");
         if dx == 0.0 && dy == 0.0 {
@@ -184,7 +173,9 @@ script Player {
             let delta = atan2(sin(desired - this.facing), cos(desired - this.facing));
             let blend = 1.0 - exp(-12.0 * max(0.0, dt));
             this.facing += delta * blend;
-        }
+            this.bank += (clamp(delta * 1.4, -1.0, 1.0) - this.bank) * blend;
+        } else { this.bank *= max(0.0, 1.0 - dt * 8.0); }
+        this.thrust += (min(1.0, length) - this.thrust) * min(1.0, dt * 10.0);
         if length > 1.0 { dx /= length; dy /= length; }
         this.transform.rotation_z = this.facing - 1.5707963;
         Game.player_facing = this.facing;
@@ -215,6 +206,8 @@ script Player {
         if raw <= 0.0 { return; }
         Game.player_damage_taken = 0.0;
         if this.mercy > 0.0 { return; }
+        // Bulwark: nothing gets in.
+        if Game.ship == 1.0 && Game.ultimate_left > 0.0 { Game.shield_impact = 0.6; return; }
         if Game.special_ghost_protocol > 0.0 && Random.value() < 0.12 {
             this.mercy = 0.18;
             return;
@@ -237,8 +230,10 @@ script Player {
         }
         Game.shield_impact = 1.0;
         flight_impact(0.72);
+        shockwave(this.transform.position.x, this.transform.position.y, true);
+        Hitstop.emit(0.07);
         Effects.burst(this.hurt);
-        Audio.play("audio/hurt.wav", 0.5);
+        Audio.play("audio/hurt.wav", 0.6);
     }
 
     fn shoot(dt: number) {
@@ -284,18 +279,17 @@ script Player {
             made += 1.0;
         }
         muzzle_flash(forward_x, forward_y);
-        Audio.play("audio/shot.wav", 0.18);
+        Audio.play("audio/shot.wav", 0.16);
     }
 
     fn muzzle_flash(dx: number, dy: number) {
         let flash = World.spawn(this.muzzle_fx);
         flash.transform.position.x = this.transform.position.x + dx * 0.42;
         flash.transform.position.y = this.transform.position.y + dy * 0.42;
-        World.set_property(flash, "style", if_number(Game.nova > 0.0) * 2.0);
+        World.set_property(flash, "style", 0.0);
         World.set_property(flash, "start_size", 0.12);
-        World.set_property(flash, "end_size", 0.7 + min(0.45, Game.shots * 0.08));
+        World.set_property(flash, "end_size", 0.6 + min(0.35, Game.shots * 0.06));
         World.set_property(flash, "duration", 0.14);
-        World.set_property(flash, "spin", 8.0);
     }
 
     fn fire_one(x: number, y: number, dx: number, dy: number, damage: number, crit: bool, size_scale: number) -> Entity {

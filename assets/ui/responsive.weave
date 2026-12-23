@@ -1,0 +1,264 @@
+/* Every other shape of screen: phones upright and on their side, tablets,
+   short windows. Loaded last, and nothing here is said twice for one shape. */
+
+@media (max-height: 600px) and (orientation: landscape) {
+    .kicker { font-size: 11px; line-height: 13px; letter-spacing: 2px; }
+    .action-ghost-label, .switch-label { font-size: 12px; }
+    .row-key { font-size: 12px; letter-spacing: 1px; }
+    .row-value { font-size: 12px; }
+    .title-notice { font-size: 11px; line-height: 14px; }
+    .upgrade-hint { line-height: 14px; }
+    .pick-option-label { font-size: 11px; }
+    .title-start-sub { line-height: 11px; }
+    .upgrade-card-cta { font-size: 10px; letter-spacing: 2px; }
+    .upgrade-card-kicker { letter-spacing: 2px; }
+}
+
+@media (max-width: 700px) {
+    .cores-meter { height: 1.6vw; y: -0.8vw; }
+    .hud-kicker { height: 3.2vw; font-size: 2.6vw; line-height: 3vw; letter-spacing: 0.3vw; }
+    .hud-sector-back { width: 28vw; height: 15vw; x: 16vw; y: -10.5vw; }
+    .hud-level { width: 26vw; height: 7vw; x: 4vw; y: -8vw; font-size: 5.6vw; line-height: 6.4vw; }
+    .hud-xp-label { width: 28vw; height: 3.6vw; x: 4vw; y: -15vw; font-size: 2.8vw; line-height: 3.4vw; letter-spacing: 0px; }
+    .hud-clock-back { width: 34vw; height: 15vw; y: -10.5vw; }
+    .hud-clock { width: 32vw; height: 8vw; y: -8vw; font-size: 7vw; line-height: 7.6vw; }
+    .hud-sector { width: 36vw; height: 3.6vw; y: -15vw; font-size: 2.7vw; line-height: 3.3vw; letter-spacing: 0.3vw; }
+    .hud-stats-back { width: 28vw; height: 15vw; x: -16vw; y: -10.5vw; }
+    .hud-score { width: 28vw; height: 7vw; x: -4vw; y: -8vw; font-size: 5.4vw; line-height: 6.2vw; letter-spacing: 0px; }
+    .hud-pilot { width: 28vw; x: -4vw; y: -15vw; }
+    .hud-chain-mult { width: 40vw; height: 10vw; x: -4vw; y: -54vw; font-size: 9vw; line-height: 9.6vw; }
+    .hud-chain-name { width: 50vw; height: 3.8vw; x: -4vw; y: -62.4vw; font-size: 3vw; line-height: 3.6vw; letter-spacing: 0.3vw; }
+    .hud-chain-meter { width: 32vw; height: 1vw; x: -20vw; y: -67.4vw; }
+    .hud-vitals-back { width: 94vw; height: 11vw; x: 50vw; y: 8vw; }
+    .hud-health-label { width: 86vw; height: 3.8vw; x: 7vw; y: 10.6vw; font-size: 3vw; line-height: 3.6vw; letter-spacing: 0.4vw; }
+    .health-meter { width: 86vw; height: 2.4vw; x: 50vw; y: 5.8vw; }
+    .hud-boss-frame { width: 92vw; height: 13vw; y: -26vw; }
+    .hud-boss-name { width: 86vw; height: 6vw; y: -24vw; font-size: 4.8vw; line-height: 5.6vw; letter-spacing: 1.4vw; }
+    .hud-boss-meter { width: 86vw; height: 1.8vw; y: -30.4vw; }
+    .hud-event-frame { width: 92vw; height: 15vw; y: -42vw; }
+    .hud-event-title { width: 86vw; height: 5vw; y: -38.6vw; font-size: 4vw; line-height: 4.8vw; letter-spacing: 0.8vw; }
+    .hud-event-text { width: 86vw; height: 7.6vw; y: -45vw; font-size: 3.1vw; line-height: 3.7vw; }
+    .hud-callout { width: 96vw; height: 18vw; y: 40vw; font-size: 7.4vw; line-height: 8.6vw; letter-spacing: 0.6vw; }
+}
+
+@media (orientation: portrait) {
+    .pause-panel { width: 48vh; max-width: 94vw; height: 88vh; }
+    .pause-kicker { width: 44vh; max-width: 84vw; x: 0px; y: 39vh; }
+    .pause-title { width: 44vh; max-width: 84vw; height: 5.6vh; x: 0px; y: 34vh; font-size: 4.4vh; }
+    .pause-resume { width: 44vh; max-width: 84vw; height: 8vh; x: 0px; y: 25vh; }
+    .pause-quit { width: 44vh; max-width: 84vw; height: 6.4vh; x: 0px; y: 16.4vh; }
+    .mix-label { x: -14vh; }
+    .mix-fill { width: 26vh; max-width: 50vw; }
+    .mix-track { width: 26vh; max-width: 50vw; x: 8vh; }
+    .mix-master { y: 10vh; }
+    .mix-music { y: 5.6vh; }
+    .mix-effects { y: 1.2vh; }
+    .manual-row { height: 6vh; }
+    .manual-row .row-value { font-size: 1.6vh; }
+    .title-divider { max-width: 84vw; x: 0px; y: 9.6vh; }
+    .pick-list { height: 26vh; y: -16.2vh; }
+    .pick-option { height: 3.8vh; }
+    .pick-option-label { font-size: 1.6vh; }
+    .action-label { font-size: 2.3vh; }
+    .port-back .action-label, .archive-prev .action-label, .archive-next .action-label, .upgrade-reroll .action-label { font-size: 1.6vh; letter-spacing: 0px; }
+    .action-ghost-label { font-size: 1.7vh; }
+    .switch-label, .row-key { font-size: 1.6vh; }
+    .row-value { font-size: 1.8vh; }
+    .kicker { font-size: 1.6vh; }
+    .launch-panel { x: 0px; y: -16vh; }
+    .title-difficulty .port-button-label { font-size: 1.5vh; }
+    .port-panel { width: 96vw; height: 96vh; }
+    .port-heading { width: 86vw; x: 0px; y: 43vh; font-size: 1.5vh; }
+    .port-credits { width: 86vw; x: 0px; y: 39vh; font-size: 1.3vh; text-align: start; }
+    .port-tab { width: 16.4vw; height: 5.6vh; y: 32vh; }
+    .port-tab-1 { x: -35.2vw; }
+    .port-tab-5 { x: -17.6vw; }
+    .port-tab-2 { x: 0vw; }
+    .port-tab-3 { x: 17.6vw; }
+    .port-tab-4 { x: 35.2vw; }
+    .port-ship-art { width: 32vh; height: 32vh; x: 0px; y: 13vh; }
+    .port-ship-kicker { width: 84vw; x: 0px; y: -10.5vh; font-size: 1.2vh; }
+    .port-ship-name { width: 84vw; x: 0px; y: -15vh; height: 5vh; font-size: 3.7vh; }
+    .port-ship-copy { width: 84vw; x: 0px; y: -24vh; height: 13vh; font-size: 1.6vh; line-height: 2.1vh; }
+    .port-equip { width: 84vw; x: 0px; y: -35.5vh; height: 5.5vh; }
+    .port-equip .port-button-label { font-size: 1.4vh; }
+    .archive-name { width: 82vw; height: 12vh; y: 11vh; font-size: 3vh; line-height: 3.8vh; }
+    .archive-copy { width: 80vw; height: 24vh; y: -10vh; font-size: 2vh; line-height: 2.9vh; }
+    .archive-status { width: 84vw; y: -27vh; font-size: 1.1vh; letter-spacing: 0.1vh; }
+    .archive-count { width: 20vw; y: -33vh; font-size: 1.6vh; }
+    .archive-prev { width: 29vw; height: 5.5vh; y: -33vh; x: -28vw; }
+    .archive-next { width: 29vw; height: 5.5vh; y: -33vh; x: 28vw; }
+    .port-career { width: 84vw; height: 12vh; x: 0px; y: 20vh; font-size: 1.7vh; line-height: 2.6vh; text-align: center; }
+    .port-record { width: 82vw; height: 6.4vh; x: 0px; font-size: 1.35vh; line-height: 2vh; }
+    .port-record-0 { y: 8vh; }
+    .port-record-1 { y: 0vh; }
+    .port-record-2 { y: -8vh; }
+    .port-record-3 { y: -16vh; }
+    .port-record-4 { y: -24vh; }
+    .port-record-5 { y: -32vh; }
+    .port-mix-label { width: 25vw; x: -28vw; font-size: 1.5vh; }
+    .port-mix-0 { y: 23vh; }
+    .port-mix-1 { y: 16vh; }
+    .port-mix-2 { y: 9vh; }
+    .port-option { width: 84vw; height: 5.5vh; x: 0px; }
+    .port-option-0 { y: 0px; }
+    .port-option-1 { y: -7vh; }
+    .port-option-2 { y: -14vh; }
+    .flight-pause { width: 72px; height: 44px; x: -50px; y: 39px; }
+    .flight-dash { width: 108px; height: 48px; x: -150px; y: 41px; }
+    .flight-surge { width: 120px; height: 48px; x: -274px; y: 41px; }
+    .flight-mission { width: 88vw; height: 18px; y: -17vh; font-size: 11px; }
+    .pause-manual-title { width: 44vh; max-width: 84vw; x: 0px; y: -3vh; }
+    .manual { width: 44vh; max-width: 84vw; height: 29vh; x: 0px; y: -20vh; }
+    .port-ship-button { height: 5.5vh; y: -5vh; width: 20vw; }
+    .port-ship-button-0 { x: -33vw; }
+    .port-ship-button-1 { x: -11vw; }
+    .port-ship-button-2 { x: 11vw; }
+    .port-ship-button-3 { x: 33vw; }
+    .port-ship-button .port-button-label { font-size: 1.3vh; }
+    .port-mix-track { width: 49vw; height: 5.4vh; x: 13vw; }
+    .port-ship-status { width: 84vw; x: 0px; y: -31vh; height: 2vh; font-size: 1.3vh; }
+    .port-rebind { width: 84vw; height: 5.5vh; x: 0px; y: -22vh; }
+    .port-rebind .port-button-label { font-size: 1.3vh; }
+    .port-controls { width: 84vw; height: 6vh; x: 0px; y: -31vh; font-size: 1.45vh; line-height: 2vh; text-align: center; }
+    .port-lab { width: 40vw; height: 5.5vh; x: -22vw; y: -41vh; }
+    .port-settings-back { width: 40vw; height: 5.5vh; x: 22vw; y: -41vh; }
+    .port-settings-back .port-button-label { font-size: 1.3vh; letter-spacing: 0px; }
+    .port-lab .port-button-label { width: 90%; height: 3vh; font-size: 1.3vh; letter-spacing: 0px; }
+    .port-mix-fill { width: 49vw; height: 1.5vh; }
+    .archive-mode { height: 5.6vh; y: 23vh; width: 20vw; }
+    .archive-mode-0 { x: -33vw; }
+    .archive-mode-1 { x: -11vw; }
+    .archive-mode-2 { x: 11vw; }
+    .archive-mode-3 { x: 33vw; }
+    .archive-mode .port-button-label { font-size: 1.2vh; letter-spacing: 0px; }
+    .port-back { width: 82vw; height: 5.5vh; y: -42vh; }
+    .pause-settings { width: 84vw; height: 5.4vh; x: 0px; y: -40vh; max-width: 44vh; }
+    .title-panel { width: 96vw; height: 97vh; }
+    .title-edition { width: 30vh; height: 1vh; x: 0px; font-size: 1px; line-height: 1px; color: transparent; }
+    .title-fleet { width: 86vw; height: 2vh; x: 0px; y: 45vh; font-size: 1.4vh; text-align: start; }
+    .title-wordmark { width: 86vw; height: 14vh; x: 0px; y: 36vh; font-size: 6.6vh; line-height: 6.6vh; }
+    .title-story { width: 86vw; height: 4.6vh; x: 0px; y: 25.6vh; font-size: 1.7vh; line-height: 2.2vh; }
+    .title-launch-label { max-width: 84vw; width: 86vw; height: 2vh; x: 0px; y: 21vh; font-size: 1.3vh; text-align: start; }
+    .title-contracts { width: 86vw; height: 6.6vh; x: 0px; y: 16.4vh; font-size: 1.5vh; line-height: 2.1vh; text-align: start; }
+    .title-best { max-width: 84vw; width: 86vw; height: 2vh; x: 0px; y: 11vh; font-size: 1.6vh; text-align: start; }
+    .title-pilot-label { max-width: 84vw; x: 0px; }
+    .title-callsign { max-width: 84vw; width: 86vw; height: 5.6vh; x: 0px; y: 6vh; }
+    .title-start { max-width: 84vw; width: 86vw; height: 9vh; x: 0px; y: -2.6vh; }
+    .title-start-label { font-size: 3vh; y: 1.4vh; height: 3.6vh; letter-spacing: 1vh; }
+    .title-start-sub { line-height: 1.7vh; y: -2.4vh; font-size: 1.3vh; }
+    .title-rush { max-width: 84vw; width: 42vw; height: 5.8vh; x: -22vw; y: -11vh; }
+    .title-pick { max-width: 84vw; width: 42vw; height: 5.8vh; x: 22vw; y: -11vh; }
+    .title-rush .action-label { font-size: 1.6vh; }
+    .title-pick .action-label { font-size: 1.3vh; }
+    .title-difficulty { width: 86vw; height: 5.6vh; x: 0px; y: -17.6vh; }
+    .title-compact { max-width: 84vw; width: 86vw; height: 5.6vh; x: 0px; y: -24vh; }
+    .title-hangar { width: 20vw; height: 5.8vh; y: -30.6vh; x: -33vw; }
+    .title-archive { width: 20vw; height: 5.8vh; y: -30.6vh; x: -11vw; }
+    .title-records { width: 20vw; height: 5.8vh; y: -30.6vh; x: 11vw; }
+    .title-settings { width: 20vw; height: 5.8vh; y: -30.6vh; x: 33vw; }
+    .title-hangar .port-button-label, .title-archive .port-button-label, .title-records .port-button-label, .title-settings .port-button-label {
+        font-size: 1.35vh;
+    }
+    .title-hint { max-width: 84vw; width: 86vw; height: 4vh; x: 0px; y: -37vh; font-size: 1.3vh; line-height: 1.8vh; }
+    .title-notice {
+        max-width: 84vw; font-size: 1.6vh; line-height: 2.1vh; width: 86vw; height: 4vh; x: 0px;
+        y: -42vh; text-align: start;
+    }
+    .flight-guide { height: 40px; line-height: 17px; width: 88vw; font-size: 13px; }
+    .title-compact .switch-label { font-size: 1.6vh; }
+    .port-tab .port-button-label { font-size: 1.25vh; letter-spacing: 0px; }
+    .refit { width: 86vw; height: 9.4vh; x: 0px; }
+    .refit-at-0 { y: 22.6vh; }
+    .refit-at-1 { y: 12.4vh; }
+    .refit-at-2 { y: 2.2vh; }
+    .refit-at-3 { y: -8vh; }
+    .refit-at-4 { y: -18.2vh; }
+    .refit-at-5 { y: -28.4vh; }
+    .refit-name { width: 78vw; height: 2.6vh; y: 2.8vh; font-size: 2vh; line-height: 2.4vh; }
+    .refit-copy { width: 78vw; height: 2.2vh; y: 0vh; font-size: 1.4vh; line-height: 1.8vh; }
+    .refit-rank { width: 38vw; height: 2vh; x: -20vw; y: -3vh; font-size: 1.3vh; line-height: 1.7vh; }
+    .refit-cost { width: 38vw; height: 2vh; x: 20vw; y: -3vh; font-size: 1.4vh; line-height: 1.8vh; }
+    .upgrade-panel { max-width: 94vw; width: 98vw; height: 97vh; }
+    .upgrade-kicker { width: 44vh; max-width: 84vw; y: 43vh; }
+    .upgrade-heading { width: 44vh; max-width: 84vw; height: 5vh; font-size: 3.6vh; line-height: 4.2vh; y: 39vh; }
+    .upgrade-grid { width: 92vw; max-width: 60vh; direction: column; height: 72vh; y: -0.6vh; }
+    .upgrade-card { width: 100%; height: 16.8vh; }
+    .upgrade-accent { x: -44.8vw; width: 0.8vh; height: 16.8vh; y: 0vh; }
+    .upgrade-card-kicker { max-width: 54vh; height: 2vh; x: 0px; width: 82vw; y: 6.4vh; font-size: 1.3vh; }
+    .upgrade-card-name { max-width: 54vh; x: 0px; width: 82vw; height: 3.2vh; y: 3.6vh; font-size: 2.4vh; line-height: 2.8vh; }
+    .upgrade-card-copy { max-width: 27vh; x: -21vw; width: 40vw; height: 9vh; y: -3vh; font-size: 1.45vh; line-height: 1.9vh; }
+    .upgrade-card-detail { width: 39vw; max-width: 27vh; height: 9vh; x: 21vw; y: -3vh; font-size: 1.25vh; line-height: 1.95vh; }
+    .upgrade-card-cta {
+        max-width: 70vw; height: 1vh; x: 1.5vh; font-size: 1px; width: 20vh; y: -7vh;
+        line-height: 1px; color: transparent;
+    }
+    .upgrade-reroll { y: -41vh; height: 5.4vh; }
+    .upgrade-hint { width: 44vh; max-width: 84vw; height: 2.6vh; font-size: 1.2vh; y: -46vh; }
+    .result-panel { width: 48vh; max-width: 94vw; height: 95vh; }
+    .result-kicker { max-width: 44vh; width: 84vw; x: 0px; y: 43vh; }
+    .result-pilot { width: 44vh; max-width: 84vw; x: 0px; font-size: 2vh; y: 39.6vh; }
+    .result-score-kicker { width: 44vh; max-width: 84vw; x: 0px; y: 35vh; }
+    .result-score { max-width: 84vw; height: 8vh; line-height: 7vh; width: 84vw; x: 0px; y: 30vh; font-size: 6vh; }
+    .result-reward { font-size: 1.4vh; line-height: 2vh; width: 84vw; max-width: 44vh; height: 5vh; x: 0px; y: 23vh; }
+    .result-breakdown { width: 44vh; max-width: 84vw; x: 0px; y: 18.4vh; }
+    .result-stats { width: 44vh; max-width: 84vw; x: 0px; height: 36vh; y: -1.6vh; gap: 0.6vh; }
+    .stat-row { height: 4.4vh; }
+    .stat-row .row-value { font-size: 1.9vh; height: 3vh; }
+    .result-again { width: 44vh; max-width: 84vw; x: 0px; height: 7.4vh; y: -25vh; }
+    .result-hold { width: 84vw; max-width: 44vh; height: 6vh; x: 0px; y: -33vh; }
+    .result-hold .action-label { font-size: 1.6vh; }
+    .result-rush { width: 44vh; max-width: 84vw; x: 0px; height: 6vh; y: -40.4vh; }
+}
+
+@media (orientation: portrait) and (max-width: 700px) {
+    .flight-dash, .flight-pause, .flight-surge { y: 23vw; }
+    .flight-guide { y: 38vw; }
+    .flight-surge .port-button-label, .flight-dash .port-button-label { height: 36px; font-size: 12px; line-height: 16px; }
+}
+
+@media (orientation: portrait) and (min-width: 701px) {
+    .flight-pause { width: 100px; height: 44px; x: -72px; y: 44px; }
+    .flight-dash { width: 150px; height: 54px; x: -214px; y: 49px; }
+    .flight-surge { width: 160px; height: 54px; x: -379px; y: 49px; }
+    .flight-guide { width: 500px; height: 22px; y: 110px; font-size: 13px; }
+    .flight-mission { width: 420px; height: 20px; y: -94px; font-size: 12px; }
+    .upgrade-accent { x: -29.6vh; }
+    .upgrade-card-copy { x: -13.5vh; }
+    .upgrade-card-detail { x: 14vh; }
+}
+
+@media (orientation: landscape) and (max-height: 550px) {
+    .port-ship-button, .port-lab, .archive-prev, .archive-next, .port-mix-track, .pause-settings, .upgrade-reroll {
+        min-height: 20px;
+    }
+    .port-button-label { height: 14px; font-size: 10px; line-height: 12px; letter-spacing: 0px; }
+    .port-ship-button .port-button-label { font-size: 8px; }
+    .title-difficulty .port-button-label { font-size: 9px; }
+    .title-start-sub { line-height: 10px; }
+    .port-heading, .port-ship-kicker { font-size: 9px; }
+    .port-credits, .port-ship-status { font-size: 8px; }
+    .port-ship-copy { height: 26vh; font-size: 10px; line-height: 11px; }
+    .archive-copy { font-size: 11px; line-height: 14px; }
+    .archive-status { font-size: 8px; }
+    .port-record { font-size: 8px; line-height: 11px; }
+    .port-controls { font-size: 8px; line-height: 10px; }
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+    .title-hint, .title-start-sub { font-size: 9px; line-height: 11px; }
+    .title-contracts { font-size: 11px; }
+    .title-pick .action-label { font-size: 9px; }
+    .title-hangar .port-button-label, .title-archive .port-button-label, .title-records .port-button-label, .title-settings .port-button-label {
+        font-size: 8px;
+    }
+    .title-hangar, .title-archive, .title-records, .title-settings, .title-rush, .title-pick, .title-callsign, .title-compact {
+        min-height: 20px;
+    }
+    .title-compact .switch-label { font-size: 8px; letter-spacing: 0px; }
+    .refit-copy, .refit-rank, .refit-cost { font-size: 9px; line-height: 11px; }
+    .upgrade-card-copy, .upgrade-card-detail { font-size: 10px; line-height: 13px; }
+    .upgrade-card-kicker { font-size: 9px; }
+    .result-reward { font-size: 9px; line-height: 12px; }
+    .result-hold .action-label { font-size: 9px; }
+}

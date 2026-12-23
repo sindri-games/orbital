@@ -1,0 +1,117 @@
+// What a pilot keeps between sorties besides hulls: three standing contracts,
+// refits bought with salvage, and the threat tiers past Veteran. The lists
+// themselves are data, in profiles/service-record.profile.
+
+shared const REFITS: number = 6.0;
+
+shared fn refit(slot: number) -> number {
+    return Save.number("refit_" + slot, 0.0);
+}
+
+shared fn has_contract_measure(measure: String) -> number {
+    if measure == "score" { return floor(Game.score); }
+    if measure == "elapsed" { return floor(Game.elapsed); }
+    return Game.get(measure, 0.0);
+}
+
+// What the next rank of a refit costs: each asks for more than the last.
+shared fn refit_cost(record: Profile, slot: number) -> number {
+    return Profiles.number_at(record, "refits", slot, "cost", 50.0) + refit(slot) * Profiles.number_at(record, "refits", slot, "step", 50.0);
+}
+
+// The highest difficulty this pilot may pick: Story, Standard and Veteran are
+// always open, and each win at Veteran or above opens the next tier.
+shared fn open_difficulty() -> number {
+    return 2.0 + clamp(Save.number("threat_open", 0.0), 0.0, 10.0);
+}
+
+// Refits, on top of whatever the hull brings.
+shared fn apply_refits() {
+    Game.max_hp_add += refit(0.0) * 0.4;
+    Game.set("damage_add", Game.get("damage_add", 0.0) + refit(1.0) * 0.04);
+    Game.set("magnet_mul", Game.get("magnet_mul", 1.0) * (1.0 + refit(2.0) * 0.10));
+    Game.dash_wait = 3.5 * (1.0 - refit(3.0) * 0.08);
+    Game.surge_gain = 1.0 + refit(4.0) * 0.05;
+}
+
+// Watches the three standing contracts and pays each the moment it is met. The
+// next one is drawn then but starts with the next sortie, so one lucky run
+// cannot walk through the whole list.
+script Contracts {
+    @export let record: Profile;
+    var paid: List<number> = [0.0, 0.0, 0.0];
+    var look: number = 0.0;
+    var shown_state: number = -1.0;
+
+    fn start() {
+        for slot in 0..3 {
+            if Save.number("contract_" + slot, -1.0) < 0.0 { Save.set_number("contract_" + slot, slot); }
+        }
+        if Save.number("contract_next", -1.0) < 0.0 { Save.set_number("contract_next", 3.0); }
+    }
+
+    fn update(dt: number) {
+        if Game.player_reset > 0.0 {
+            for slot in 0..3 { this.paid[slot] = 0.0; }
+            Game.contract_credit = 0.0;
+        }
+        if Game.run_state != this.shown_state {
+            // Whatever was reached on the last frame of a sortie still counts.
+            if Game.run_state == 4.0 { check(); }
+            this.shown_state = Game.run_state;
+            publish();
+        }
+        if Game.run_state != 1.0 || Game.lab_active > 0.0 { return; }
+        this.look -= dt;
+        if this.look > 0.0 { return; }
+        this.look = 0.25;
+        check();
+    }
+
+    fn check() {
+        for slot in 0..3 {
+            if this.paid[slot] > 0.0 { continue; }
+            let index = Save.number("contract_" + slot, slot);
+            if progress(index) < target(index) { continue; }
+            this.paid[slot] = 1.0;
+            let worth = reward(index);
+            Game.contract_credit += worth;
+            Save.set_number("credits", Save.number("credits", 0.0) + worth);
+            Save.set_number("contracts_done", Save.number("contracts_done", 0.0) + 1.0);
+            let next = Save.number("contract_next", 3.0);
+            Save.set_number("contract_" + slot, next);
+            Save.set_number("contract_next", next + 1.0);
+            Callout.emit("CONTRACT  +" + worth, 1.0);
+            Audio.play("audio/upgrade.wav", 0.4);
+        }
+    }
+
+    // Past the end of the list it starts over, asking half as much again.
+    fn row(index: number) -> number { return index % Profiles.count(this.record, "contracts"); }
+    fn lap(index: number) -> number { return floor(index / Profiles.count(this.record, "contracts")); }
+    fn progress(index: number) -> number {
+        return has_contract_measure(Profiles.text_at(this.record, "contracts", row(index), "measure", "kills"));
+    }
+    fn target(index: number) -> number {
+        let base = Profiles.number_at(this.record, "contracts", row(index), "target", 1.0);
+        // There are only five sectors to reach, however many laps it has been.
+        if Profiles.text_at(this.record, "contracts", row(index), "measure", "") == "sector" { return base; }
+        return ceil(base * (1.0 + lap(index) * 0.5));
+    }
+    fn reward(index: number) -> number {
+        return ceil(Profiles.number_at(this.record, "contracts", row(index), "reward", 40.0) * (1.0 + lap(index) * 0.5));
+    }
+
+    // The three lines on the title and the debrief.
+    fn publish() {
+        var lines: String = "";
+        for slot in 0..3 {
+            let index = Save.number("contract_" + slot, slot);
+            if slot > 0.0 { lines += "\n"; }
+            var words: String = Profiles.text_at(this.record, "contracts", row(index), "description", "");
+            if lap(index) > 0.0 { words = Profiles.text_at(this.record, "contracts", row(index), "name", "") + ": " + target(index) + "."; }
+            lines += "+" + reward(index) + "   " + words;
+        }
+        Ui.set_text(World.find("TitleContracts"), lines);
+    }
+}

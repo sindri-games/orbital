@@ -64,9 +64,9 @@ fn every_label_is_a_sensible_share_of_the_screen() {
 /// Every script in the project, not only the ones the scene names.
 ///
 /// The test above compiles what the opening scene runs, and a script used only
-/// by prefabs — `enemy-mark.decay`, on the marks spawned over enemies — failed
-/// to compile for weeks without it noticing: it set `Shape.dash_duty`, which
-/// scripts could not reach. The editor reported it; nothing here did.
+/// by prefabs — one on the marks once spawned over enemies — failed to compile
+/// for weeks without it noticing: it set `Shape.dash_duty`, which scripts could
+/// not reach. The editor reported it; nothing here did.
 #[test]
 fn every_script_in_the_project_compiles() {
     let scripts = orbital_baked::project().join("assets/scripts");

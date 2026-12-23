@@ -1,0 +1,141 @@
+// The surge: one enormous thing each hull can do, paid for with kills and near
+// misses. The same script wears the ship's instruments, because the arc round
+// the hull is how a pilot knows the surge is there to use.
+script Surge {
+    @export let bullet: Prefab;
+    @export let pulse: Prefab;
+    @export let horizon: Prefab;
+
+    var ship: Entity = null;
+    var clock: number = 0.0;
+    var beat: number = 0.0;
+    var angle: number = 0.0;
+    var shown: number = 0.0;
+
+    fn start() { this.ship = World.find("Player"); }
+
+    fn update(dt: number) {
+        let ship = this.ship;
+        if ship == null || !World.exists(ship) { return; }
+        wear(ship, dt);
+        if Game.run_state != 1.0 {
+            if Game.run_state == 0.0 || Game.run_state == 4.0 { Game.ultimate_left = 0.0; }
+            return;
+        }
+        if Game.ultimate_left > 0.0 {
+            Game.ultimate_left = max(0.0, Game.ultimate_left - dt);
+            // It empties as it is spent, so the arc doubles as its clock.
+            Game.surge = Game.ultimate_left / surge_length(Game.ship);
+            burn(ship, dt);
+            return;
+        }
+        let asked = Action.pressed("surge") || Ui.is_pressed(World.find("FlightSurge"));
+        if asked && Game.surge >= 1.0 { ignite(ship); }
+    }
+
+    fn wear(ship: Entity, dt: number) {
+        let x = ship.transform.position.x;
+        let y = ship.transform.position.y;
+        this.transform.position.x = x;
+        this.transform.position.y = y;
+        let up = Game.run_state != 0.0 && Game.run_state != 4.0;
+        var alpha: number = 0.0;
+        if up { alpha = 0.9; }
+        if Game.run_state == 1.0 { Game.shield_impact = max(0.0, Game.shield_impact - dt / 0.26); }
+        this.shown += (Game.surge - this.shown) * min(1.0, dt * 9.0);
+        if Game.surge >= 1.0 { this.shown = 1.0; }
+        this.sprite.tint = hull_color(Game.ship);
+        this.sprite.tint.a = alpha;
+        this.sprite.shader_params.x = clamp(Game.hp / max(0.05, Game.max_hp), 0.0, 1.0);
+        this.sprite.shader_params.y = this.shown;
+        this.sprite.shader_params.z = clamp(1.0 - Game.dash_left / max(0.1, Game.dash_wait), 0.0, 1.0);
+        this.sprite.shader_params.w = Game.shield_impact;
+    }
+
+    fn ignite(ship: Entity) {
+        Game.ultimate_left = surge_length(Game.ship);
+        Game.surges_used += 1.0;
+        this.clock = 0.0;
+        this.beat = 0.0;
+        let x = ship.transform.position.x;
+        let y = ship.transform.position.y;
+        let tone = hull_color(Game.ship);
+        Callout.emit(surge_name(Game.ship), 3.0);
+        Boom.emit(x, y, 6.5, tone.r, tone.g, tone.b);
+        shockwave(x, y, true);
+        flight_impact(0.7);
+        Hitstop.emit(0.09);
+        Audio.play("audio/surge.wav", 0.8);
+        // Lighting it always buys room to use it.
+        for shot in World.within_radius("hostile_shot", ship.transform.world_position, 4.2) { World.despawn(shot); }
+        if Game.ship == 2.0 { Game.overdrive = max(Game.overdrive, surge_length(2.0)); }
+        if Game.ship == 3.0 {
+            let well = World.spawn(this.horizon);
+            var tx = x + cos(Game.player_facing) * 3.0;
+            var ty = y + sin(Game.player_facing) * 3.0;
+            if Game.target_live > 0.0 { tx = Game.target_x; ty = Game.target_y; }
+            well.transform.position.x = clamp(tx, -visible_half_x(VIEW_SIZE) + 1.5, visible_half_x(VIEW_SIZE) - 1.5);
+            well.transform.position.y = clamp(ty, -visible_half_y(VIEW_SIZE) + 1.5, visible_half_y(VIEW_SIZE) - 1.5);
+        }
+    }
+
+    fn burn(ship: Entity, dt: number) {
+        this.clock += dt;
+        this.beat -= dt;
+        if this.beat > 0.0 { return; }
+        let x = ship.transform.position.x;
+        let y = ship.transform.position.y;
+        if Game.ship == 0.0 {
+            // Starfall: a turning spray that bends in on whatever is near.
+            this.beat = 0.05;
+            this.angle += 2.399963;
+            round(x, y, this.angle);
+            round(x, y, this.angle + 3.1415926);
+        } else if Game.ship == 1.0 {
+            // Bulwark: untouchable, and hitting everything around it.
+            this.beat = 0.55;
+            let wave = World.spawn(this.pulse);
+            wave.transform.position.x = x;
+            wave.transform.position.y = y;
+            World.set_property(wave, "damage", Game.damage * 3.2);
+            for shot in World.within_radius("hostile_shot", ship.transform.world_position, 3.0) { World.despawn(shot); }
+        } else {
+            this.beat = 0.2;
+        }
+    }
+
+    fn round(x: number, y: number, angle: number) {
+        let shot = Bullet.on(World.spawn(this.bullet));
+        shot.transform.position.x = x + cos(angle) * 0.3;
+        shot.transform.position.y = y + sin(angle) * 0.3;
+        shot.dir_x = cos(angle);
+        shot.dir_y = sin(angle);
+        shot.speed = 11.0;
+        shot.damage = Game.damage * 0.95;
+        shot.pierce = 1.0;
+        shot.missile = 1.0;
+        shot.seeks_own = 1.0;
+        shot.life = 1.9;
+    }
+}
+
+shared fn surge_length(ship: number) -> number {
+    if ship == 1.0 { return 6.0; }
+    if ship == 2.0 { return 6.0; }
+    if ship == 3.0 { return 3.0; }
+    return 5.0;
+}
+
+shared fn surge_name(ship: number) -> String {
+    if ship == 1.0 { return "BULWARK"; }
+    if ship == 2.0 { return "PHANTOM"; }
+    if ship == 3.0 { return "EVENT HORIZON"; }
+    return "STARFALL";
+}
+
+shared fn hull_color(ship: number) -> Color {
+    if ship == 1.0 { return Color(1.0, 0.43, 0.10); }
+    if ship == 2.0 { return Color(0.16, 1.0, 0.52); }
+    if ship == 3.0 { return Color(0.62, 0.32, 1.0); }
+    return Color(0.19, 0.78, 1.0);
+}

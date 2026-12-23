@@ -1,0 +1,50 @@
+/* The module cards: the rarity is the light the card gives off. */
+
+.upgrade-card:active { background: #3a2410; border-color: #ffe0a8; }
+.upgrade-card:focus { border-color: #8fdcff; border-width: 3px; }
+.upgrade-card:hover .upgrade-accent { background: #8fdcff; }
+.upgrade-card:hover .upgrade-card-cta { color: #8fdcff; }
+.upgrade-panel {
+    width: 160vh; max-width: 96vw; height: 92vh; y: 0vh; background: transparent;
+    border-color: transparent; border-width: 0px; box-shadow: 0px 0px 0px transparent;
+}
+.upgrade-kicker { width: 60vh; height: 2.6vh; x: 0px; y: 40vh; anchor: center; text-align: center; }
+.upgrade-heading { width: 100vh; height: 6.4vh; x: 0px; y: 34vh; anchor: center; text-align: center; }
+.upgrade-grid {
+    width: 142vh; max-width: 92vw; height: 60vh; x: 0px; y: 0vh; direction: row; gap: 2.2vh;
+    justify-content: center; align-items: center;
+}
+.upgrade-card { width: 34vh; height: 58vh; background: #0d0c11f2; border-color: #4b4138; border-width: 1px; border-radius: 6px; }
+.upgrade-accent { width: 34vh; height: 1vh; x: 0px; y: 28.5vh; background: #a89a88; border-radius: 0px; }
+.upgrade-card-kicker { width: 28vh; height: 2.4vh; x: 0px; y: 24vh; color: #a89a88; font-size: 1.7vh; }
+.upgrade-card-name {
+    width: 28vh; height: 8.4vh; x: 0px; y: 17.6vh; font-size: 3.5vh; line-height: 4vh;
+    letter-spacing: 0px; color: #fff4e4; text-align: start;
+}
+.upgrade-card-copy {
+    width: 28vh; height: 15vh; x: 0px; y: 5vh; font-size: 2.1vh; line-height: 2.8vh; color: #d8cbb8;
+    text-align: start;
+}
+.upgrade-card-detail {
+    anchor: center; width: 28vh; height: 15vh; x: 0px; y: -12vh; font-size: 1.75vh;
+    line-height: 2.9vh; letter-spacing: 0.05vh; color: #ffb347; text-align: start;
+}
+.upgrade-card-cta {
+    width: 28vh; height: 2.6vh; x: 0px; y: -25vh; font-size: 1.8vh; letter-spacing: 0.4vh;
+    color: #b3a898; text-align: start;
+}
+.card-uncommon { border-color: #3f7f96; }
+.card-uncommon .upgrade-accent { background: #6fd3f2; }
+.card-uncommon .upgrade-card-kicker { color: #6fd3f2; }
+.card-rare { border-color: #a8691f; background: #17110af2; }
+.card-rare .upgrade-accent { background: #ffb347; }
+.card-rare .upgrade-card-kicker { color: #ffb347; }
+.card-special { border-color: #b04be0; background: #170d1df2; }
+.card-special .upgrade-accent { background: #e08bff; }
+.card-special .upgrade-card-kicker { color: #e08bff; }
+.upgrade-card:hover { background: #221a12; border-color: #ffb347; }
+.upgrade-reroll { width: 34vh; height: 5.4vh; x: 0px; y: -36vh; }
+.upgrade-hint {
+    width: 100vh; height: 3vh; x: 0px; y: -42vh; anchor: center; font-size: 1.5vh;
+    line-height: 2.4vh; color: #b3a898; text-align: center;
+}

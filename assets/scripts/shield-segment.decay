@@ -95,27 +95,15 @@ script ShieldSegment {
         else { wear(0.0, "failing"); }
     }
 
-    // Whole is the hub's blue with a bright rim; cracked dims and breaks the
-    // rim into dashes; failing burns ember with a sparse, guttering rim.
+    // Whole is the hub's blue; cracked dims and shows the fire behind it;
+    // failing is mostly fire.
     fn wear(next: number, clip: String) {
         if next == this.state { return; }
         this.state = next;
-        if clip == "whole" {
-            plate(0.0953, 0.7084, 1.0, 0.807, 0.982, 1.0, 0.0);
-        } else if clip == "cracked" {
-            plate(0.0242, 0.159, 0.262, 0.332, 0.855, 1.0, 10.0);
-        } else {
-            plate(0.0423, 0.0176, 0.0296, 1.0, 0.195, 0.0595, 5.0);
-        }
+        this.sprite.shader_params.x = 2.0 - next;
+        if clip == "whole" { this.sprite.tint = Color(0.0953, 0.7084, 1.0); }
+        else if clip == "cracked" { this.sprite.tint = Color(0.10, 0.42, 0.80); }
+        else { this.sprite.tint = Color(0.80, 0.22, 0.16); }
     }
 
-    fn plate(r: number, g: number, b: number, rim_r: number, rim_g: number, rim_b: number, dashes: number) {
-        this.shape.fill.r = r;
-        this.shape.fill.g = g;
-        this.shape.fill.b = b;
-        this.shape.stroke.r = rim_r;
-        this.shape.stroke.g = rim_g;
-        this.shape.stroke.b = rim_b;
-        this.shape.dashes = dashes;
-    }
 }

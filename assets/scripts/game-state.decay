@@ -2,6 +2,52 @@
 // it reads as before anything has set it. `Game.kills` is checked when the
 // project compiles, where `Game.get("kils", 0.0)` read the fallback silently.
 state Game {
+    // The last shockwave through the field: where, and how long ago; -1 for
+    // none. See space.decay.
+    var shock_x: number = 0.0;
+    var shock_y: number = 0.0;
+    var shock_age: number = -1.0;
+    // Moves the run's clock on to this second, once: how a test or a capture
+    // reaches a late sector without flying there. 0 is no request.
+    var skip_to: number = 0.0;
+    // How long the hull's surge has left to run.
+    var ultimate_left: number = 0.0;
+    // How charged the surge is, 0 to 1, and what every gain is multiplied by.
+    var surge: number = 0.0;
+    var surge_gain: number = 1.0;
+    var surges_used: number = 0.0;
+    // The chain: links, how long the window has left of how long, what it
+    // multiplies score by, and the longest this run.
+    var chain: number = 0.0;
+    var chain_left: number = 0.0;
+    var chain_window: number = 3.0;
+    var chain_mult: number = 1.0;
+    var chain_best: number = 0.0;
+    var grazes: number = 0.0;
+    // Cores collected since the effects last looked: it plays them as a run.
+    var cores_run: number = 0.0;
+    // Caches a chain has earned and the director has yet to send, and where.
+    var cache_owed: number = 0.0;
+    var cache_x: number = 0.0;
+    var cache_y: number = 0.0;
+    // How long the burst takes to come back.
+    var dash_wait: number = 3.5;
+    var dashing: number = 0.0;
+    // Holding on past the ten minutes a victory asks for.
+    var overtime: number = 0.0;
+    var request_overtime: number = 0.0;
+    // What this sortie has already been paid for, so settling it a second
+    // time after overtime pays only the difference.
+    var settled_credit: number = 0.0;
+    var settled_bosses: number = 0.0;
+    var settled_seconds: number = 0.0;
+    var settled_kills: number = 0.0;
+    var contract_credit: number = 0.0;
+    var caches: number = 0.0;
+    // How much tougher this threat tier, and overtime, make every hull.
+    var threat_hull: number = 1.0;
+    // How long the module cards have been up.
+    var choice_age: number = 0.0;
     var menu_page: number = 0.0;
     var selected_ship: number = 0.0;
     var preview_ship: number = 0.0;
