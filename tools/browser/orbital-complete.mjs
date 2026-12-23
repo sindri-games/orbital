@@ -151,7 +151,7 @@ try {
     assert.equal(await value('selected_ship'), 1);
     assert.equal(await value('record_0'), record);
     assert.equal(await value('reduced_motion'), true);
-    for (const asset of ['orbital-key-art.png', 'fleet-1.png', 'flight-manual.profile', 'briefing.ogg', 'corridor.ogg', 'last-signal.ogg', 'burst.wav', 'corridor-drive.ogg', 'last-signal-fire.ogg', 'surge.wav', 'service-record.profile']) {
+    for (const asset of ['cosmos.wgsl', 'fleet-1.png', 'flight-manual.profile', 'briefing.ogg', 'corridor.ogg', 'last-signal.ogg', 'burst.wav', 'corridor-drive.ogg', 'last-signal-fire.ogg', 'surge.wav', 'service-record.profile']) {
       assert(fetched.has(asset), `browser fetched ${asset}`);
     }
     assert.deepEqual(errors, [], `browser errors: ${errors.join(' | ')}`);

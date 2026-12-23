@@ -11,7 +11,8 @@ Repeat for the other three hulls. In flight, ships, hostiles, bosses, rounds,
 blasts and the sky are drawn by the sprite shaders in `../shaders/`, so they have
 no texture sources and stay sharp at any size.
 
-`../textures/orbital-key-art.png` is original AI-generated corridor artwork,
+`../textures/orbital-key-art.png` is no longer drawn by the game, whose skies are
+now `../shaders/cosmos.wgsl`; it is kept as key art. It is original AI-generated corridor artwork,
 created with OpenAI image generation for this game edition. The brief was an
 unlettered cinematic orbital evacuation corridor: a dark planet, copper rim
 light, scattered fleet debris and deep navy space, with quiet space for UI.
