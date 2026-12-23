@@ -1,99 +1,99 @@
 /* The port: hangar, refits, archive, flight log and settings. */
 
-.port-panel { width: 156vh; max-width: 96vw; height: 90vh; y: 0px; }
-.port-heading { width: 68vh; height: 3vh; x: -36vh; y: 39vh; }
-.port-credits { width: 68vh; height: 3vh; x: 36vh; y: 39vh; font-size: 1.8vh; color: #b3a898; text-align: end; }
-.port-tab { width: 27vh; height: 6vh; y: 29vh; }
-.port-tab-1 { x: -58vh; }
-.port-tab-5 { x: -29vh; }
+.port-panel { width: min(156vh, 87.75vw); max-width: 96vw; height: min(90vh, 50.625vw); y: 0px; }
+.port-heading { width: min(68vh, 38.25vw); height: min(3vh, 1.688vw); x: max(-36vh, -20.25vw); y: min(39vh, 21.938vw); }
+.port-credits { width: min(68vh, 38.25vw); height: min(3vh, 1.688vw); x: min(36vh, 20.25vw); y: min(39vh, 21.938vw); font-size: min(1.8vh, 1.013vw); color: #b3a898; text-align: end; }
+.port-tab { width: min(27vh, 15.188vw); height: min(6vh, 3.375vw); y: min(29vh, 16.313vw); }
+.port-tab-1 { x: max(-58vh, -32.625vw); }
+.port-tab-5 { x: max(-29vh, -16.313vw); }
 .port-tab-2 { x: 0vh; }
-.port-tab-3 { x: 29vh; }
-.port-tab-4 { x: 58vh; }
-.port-button-label { height: 3vh; font-size: 2vh; line-height: 2.5vh; }
-.port-back { width: 48vh; height: 6vh; x: 0px; y: -38vh; }
-.port-ship-art { width: 52vh; height: 52vh; x: -39vh; y: -2vh; }
-.port-ship-kicker { width: 67vh; height: 3vh; x: 31vh; y: 17vh; font-size: 1.6vh; }
-.port-ship-name { width: 67vh; height: 7vh; x: 31vh; y: 10.5vh; font-size: 5.2vh; }
-.port-ship-copy { width: 67vh; height: 22vh; x: 31vh; y: -5.5vh; font-size: 2.2vh; line-height: 3.1vh; text-align: start; }
-.port-ship-status { width: 67vh; height: 3vh; x: 31vh; y: -20vh; font-size: 1.5vh; color: #b3a898; text-align: start; }
-.port-equip { width: 67vh; height: 7vh; x: 31vh; y: -27vh; }
-.port-ship-button .port-button-label { font-size: 1.4vh; letter-spacing: 0.05vh; }
-.archive-name { width: 126vh; height: 9vh; x: 0px; y: 5vh; font-size: 4vh; text-align: center; }
-.archive-copy { width: 112vh; height: 19vh; x: 0px; y: -10vh; font-size: 2.5vh; line-height: 3.5vh; text-align: center; }
-.archive-status { width: 120vh; height: 3vh; x: 0px; y: -25vh; font-size: 1.5vh; text-align: center; }
-.archive-count { width: 24vh; height: 3vh; x: 0px; y: -30vh; font-size: 2vh; text-align: center; }
-.archive-prev { width: 32vh; height: 5.5vh; y: -30vh; x: -42vh; }
-.archive-next { width: 32vh; height: 5.5vh; y: -30vh; x: 42vh; }
+.port-tab-3 { x: min(29vh, 16.313vw); }
+.port-tab-4 { x: min(58vh, 32.625vw); }
+.port-button-label { height: min(3vh, 1.688vw); font-size: min(2vh, 1.125vw); line-height: min(2.5vh, 1.407vw); }
+.port-back { width: min(48vh, 27vw); height: min(6vh, 3.375vw); x: 0px; y: max(-38vh, -21.375vw); }
+.port-ship-art { width: min(52vh, 29.25vw); height: min(52vh, 29.25vw); x: max(-39vh, -21.938vw); y: max(-2vh, -1.125vw); }
+.port-ship-kicker { width: min(67vh, 37.688vw); height: min(3vh, 1.688vw); x: min(31vh, 17.438vw); y: min(17vh, 9.563vw); font-size: min(1.6vh, 0.9vw); }
+.port-ship-name { width: min(67vh, 37.688vw); height: min(7vh, 3.938vw); x: min(31vh, 17.438vw); y: min(10.5vh, 5.907vw); font-size: min(5.2vh, 2.925vw); }
+.port-ship-copy { width: min(67vh, 37.688vw); height: min(22vh, 12.375vw); x: min(31vh, 17.438vw); y: max(-5.5vh, -3.094vw); font-size: min(2.2vh, 1.238vw); line-height: min(3.1vh, 1.744vw); text-align: start; }
+.port-ship-status { width: min(67vh, 37.688vw); height: min(3vh, 1.688vw); x: min(31vh, 17.438vw); y: max(-20vh, -11.25vw); font-size: min(1.5vh, 0.844vw); color: #b3a898; text-align: start; }
+.port-equip { width: min(67vh, 37.688vw); height: min(7vh, 3.938vw); x: min(31vh, 17.438vw); y: max(-27vh, -15.188vw); }
+.port-ship-button .port-button-label { font-size: min(1.4vh, 0.788vw); letter-spacing: min(0.05vh, 0.029vw); }
+.archive-name { width: min(126vh, 70.875vw); height: min(9vh, 5.063vw); x: 0px; y: min(5vh, 2.813vw); font-size: min(4vh, 2.25vw); text-align: center; }
+.archive-copy { width: min(112vh, 63vw); height: min(19vh, 10.688vw); x: 0px; y: max(-10vh, -5.625vw); font-size: min(2.5vh, 1.407vw); line-height: min(3.5vh, 1.969vw); text-align: center; }
+.archive-status { width: min(120vh, 67.5vw); height: min(3vh, 1.688vw); x: 0px; y: max(-25vh, -14.063vw); font-size: min(1.5vh, 0.844vw); text-align: center; }
+.archive-count { width: min(24vh, 13.5vw); height: min(3vh, 1.688vw); x: 0px; y: max(-30vh, -16.875vw); font-size: min(2vh, 1.125vw); text-align: center; }
+.archive-prev { width: min(32vh, 18vw); height: min(5.5vh, 3.094vw); y: max(-30vh, -16.875vw); x: max(-42vh, -23.625vw); }
+.archive-next { width: min(32vh, 18vw); height: min(5.5vh, 3.094vw); y: max(-30vh, -16.875vw); x: min(42vh, 23.625vw); }
 .port-career {
-    width: 36vh; height: 47vh; x: -51vh; y: -4vh; font-size: 3.4vh; line-height: 7.2vh;
+    width: min(36vh, 20.25vw); height: min(47vh, 26.438vw); x: max(-51vh, -28.688vw); y: max(-4vh, -2.25vw); font-size: min(3.4vh, 1.913vw); line-height: min(7.2vh, 4.05vw);
     text-align: start; color: #ffb347;
 }
-.port-record { width: 88vh; height: 7vh; x: 22vh; font-size: 1.7vh; line-height: 2.6vh; color: #b3a898; text-align: start; }
-.port-record-0 { y: 17vh; }
-.port-record-1 { y: 9vh; }
-.port-record-2 { y: 1vh; }
-.port-record-3 { y: -7vh; }
-.port-record-4 { y: -15vh; }
-.port-record-5 { y: -23vh; }
-.port-mix-label { width: 20vh; height: 3vh; x: -57vh; font-size: 2vh; color: #b3a898; text-align: start; }
+.port-record { width: min(88vh, 49.5vw); height: min(7vh, 3.938vw); x: min(22vh, 12.375vw); font-size: min(1.7vh, 0.957vw); line-height: min(2.6vh, 1.463vw); color: #b3a898; text-align: start; }
+.port-record-0 { y: min(17vh, 9.563vw); }
+.port-record-1 { y: min(9vh, 5.063vw); }
+.port-record-2 { y: min(1vh, 0.563vw); }
+.port-record-3 { y: max(-7vh, -3.938vw); }
+.port-record-4 { y: max(-15vh, -8.438vw); }
+.port-record-5 { y: max(-23vh, -12.938vw); }
+.port-mix-label { width: min(20vh, 11.25vw); height: min(3vh, 1.688vw); x: max(-57vh, -32.063vw); font-size: min(2vh, 1.125vw); color: #b3a898; text-align: start; }
 .port-mix-track {
-    width: 42vh; height: 4vh; x: -24vh; background: #141116; border-color: #4a3d32;
+    width: min(42vh, 23.625vw); height: min(4vh, 2.25vw); x: max(-24vh, -13.5vw); background: #141116; border-color: #4a3d32;
     border-width: 1px; border-radius: 4px;
 }
-.port-mix-0 { y: 16vh; }
-.port-mix-1 { y: 6vh; }
-.port-mix-2 { y: -4vh; }
-.port-option { width: 58vh; height: 6vh; x: 34vh; }
-.port-option-0 { y: 16vh; }
-.port-option-1 { y: 6vh; }
-.port-option-2 { y: -4vh; }
-.port-lab { width: 30vh; height: 5vh; x: 56vh; y: -38vh; }
-.port-ship-button { width: 16vh; height: 5vh; y: -29vh; }
-.port-ship-button-0 { x: -66vh; }
-.port-ship-button-1 { x: -49vh; }
-.port-ship-button-2 { x: -32vh; }
-.port-ship-button-3 { x: -15vh; }
-.port-rebind { width: 58vh; height: 6vh; x: 34vh; y: -14vh; }
+.port-mix-0 { y: min(16vh, 9vw); }
+.port-mix-1 { y: min(6vh, 3.375vw); }
+.port-mix-2 { y: max(-4vh, -2.25vw); }
+.port-option { width: min(58vh, 32.625vw); height: min(6vh, 3.375vw); x: min(34vh, 19.125vw); }
+.port-option-0 { y: min(16vh, 9vw); }
+.port-option-1 { y: min(6vh, 3.375vw); }
+.port-option-2 { y: max(-4vh, -2.25vw); }
+.port-lab { width: min(30vh, 16.875vw); height: min(5vh, 2.813vw); x: min(56vh, 31.5vw); y: max(-38vh, -21.375vw); }
+.port-ship-button { width: min(16vh, 9vw); height: min(5vh, 2.813vw); y: max(-29vh, -16.313vw); }
+.port-ship-button-0 { x: max(-66vh, -37.125vw); }
+.port-ship-button-1 { x: max(-49vh, -27.563vw); }
+.port-ship-button-2 { x: max(-32vh, -18vw); }
+.port-ship-button-3 { x: max(-15vh, -8.438vw); }
+.port-rebind { width: min(58vh, 32.625vw); height: min(6vh, 3.375vw); x: min(34vh, 19.125vw); y: max(-14vh, -7.875vw); }
 .port-controls {
-    width: 66vh; height: 20vh; x: -34vh; y: -22vh; font-size: 1.65vh; line-height: 2.3vh;
+    width: min(66vh, 37.125vw); height: min(20vh, 11.25vw); x: max(-34vh, -19.125vw); y: max(-22vh, -12.375vw); font-size: min(1.65vh, 0.929vw); line-height: min(2.3vh, 1.294vw);
     text-align: start; color: #b3a898;
 }
-.port-settings-back { width: 48vh; height: 6vh; x: 0px; y: -38vh; }
-.port-mix-fill { width: 42vh; height: 1.2vh; x: 0px; y: 0px; }
-.archive-mode { width: 33vh; height: 6vh; y: 17vh; }
-.archive-mode-0 { x: -54vh; }
-.archive-mode-1 { x: -18vh; }
-.archive-mode-2 { x: 18vh; }
-.archive-mode-3 { x: 54vh; }
+.port-settings-back { width: min(48vh, 27vw); height: min(6vh, 3.375vw); x: 0px; y: max(-38vh, -21.375vw); }
+.port-mix-fill { width: min(42vh, 23.625vw); height: min(1.2vh, 0.675vw); x: 0px; y: 0px; }
+.archive-mode { width: min(33vh, 18.563vw); height: min(6vh, 3.375vw); y: min(17vh, 9.563vw); }
+.archive-mode-0 { x: max(-54vh, -30.375vw); }
+.archive-mode-1 { x: max(-18vh, -10.125vw); }
+.archive-mode-2 { x: min(18vh, 10.125vw); }
+.archive-mode-3 { x: min(54vh, 30.375vw); }
 .tab-here { background: #3a2410; border-color: #ffb347; }
 .refit {
-    anchor: center; width: 46vh; height: 24vh; background: #0f0e13; border-color: #3a3029;
+    anchor: center; width: min(46vh, 25.875vw); height: min(24vh, 13.5vw); background: #0f0e13; border-color: #3a3029;
     border-width: 1px; border-radius: 6px;
 }
 .refit:hover { background: #1c1611; border-color: #8a705a; }
 .refit:focus { border-color: #8fdcff; border-width: 2px; }
 .refit-open { border-color: #ffb347; }
 .refit-done { background: #17120e; }
-.refit-at-0 { x: -50vh; y: 11vh; }
-.refit-at-1 { x: 0vh; y: 11vh; }
-.refit-at-2 { x: 50vh; y: 11vh; }
-.refit-at-3 { x: -50vh; y: -16vh; }
-.refit-at-4 { x: 0vh; y: -16vh; }
-.refit-at-5 { x: 50vh; y: -16vh; }
+.refit-at-0 { x: max(-50vh, -28.125vw); y: min(11vh, 6.188vw); }
+.refit-at-1 { x: 0vh; y: min(11vh, 6.188vw); }
+.refit-at-2 { x: min(50vh, 28.125vw); y: min(11vh, 6.188vw); }
+.refit-at-3 { x: max(-50vh, -28.125vw); y: max(-16vh, -9vw); }
+.refit-at-4 { x: 0vh; y: max(-16vh, -9vw); }
+.refit-at-5 { x: min(50vh, 28.125vw); y: max(-16vh, -9vw); }
 .refit-name {
-    anchor: center; width: 40vh; height: 3.6vh; x: 0px; y: 7.6vh; font-weight: 700;
-    font-size: 2.9vh; line-height: 3.4vh; color: #fff4e4; text-align: start;
+    anchor: center; width: min(40vh, 22.5vw); height: min(3.6vh, 2.025vw); x: 0px; y: min(7.6vh, 4.275vw); font-weight: 700;
+    font-size: min(2.9vh, 1.632vw); line-height: min(3.4vh, 1.913vw); color: #fff4e4; text-align: start;
 }
 .refit-copy {
-    anchor: center; width: 40vh; height: 6.4vh; x: 0px; y: 1.4vh; font-size: 1.9vh;
-    line-height: 2.5vh; color: #b3a898; text-align: start;
+    anchor: center; width: min(40vh, 22.5vw); height: min(6.4vh, 3.6vw); x: 0px; y: min(1.4vh, 0.788vw); font-size: min(1.9vh, 1.069vw);
+    line-height: min(2.5vh, 1.407vw); color: #b3a898; text-align: start;
 }
 .refit-rank {
-    anchor: center; width: 19vh; height: 2.6vh; x: -10.5vh; y: -8.4vh; font-size: 1.7vh;
-    line-height: 2.2vh; letter-spacing: 0.2vh; color: #b3a898; text-align: start;
+    anchor: center; width: min(19vh, 10.688vw); height: min(2.6vh, 1.463vw); x: max(-10.5vh, -5.907vw); y: max(-8.4vh, -4.725vw); font-size: min(1.7vh, 0.957vw);
+    line-height: min(2.2vh, 1.238vw); letter-spacing: min(0.2vh, 0.113vw); color: #b3a898; text-align: start;
 }
 .refit-cost {
-    anchor: center; width: 21vh; height: 2.6vh; x: 9.5vh; y: -8.4vh; font-weight: 700;
-    font-size: 1.9vh; line-height: 2.3vh; color: #7d7368; text-align: end;
+    anchor: center; width: min(21vh, 11.813vw); height: min(2.6vh, 1.463vw); x: min(9.5vh, 5.344vw); y: max(-8.4vh, -4.725vw); font-weight: 700;
+    font-size: min(1.9vh, 1.069vw); line-height: min(2.3vh, 1.294vw); color: #7d7368; text-align: end;
 }
 .refit-open .refit-cost { color: #ffb347; }

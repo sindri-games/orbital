@@ -15,12 +15,15 @@ use sindri_scene::{SceneExtractor, ScreenExtent, ScreenRect, ScreenUi, UiTextSiz
 use sindri_weave::PresentationWorld;
 use weave::{Stylesheet, Viewport, compose};
 
-const VIEWPORTS: [(f32, f32, &str); 5] = [
+const VIEWPORTS: [(f32, f32, &str); 8] = [
     (960.0, 540.0, "a small laptop"),
     (1280.0, 720.0, "a desktop"),
     (390.0, 844.0, "a phone"),
     (740.0, 360.0, "a phone on its side"),
     (820.0, 1180.0, "a tablet"),
+    (1440.0, 900.0, "a 16:10 laptop"),
+    (1500.0, 1000.0, "a 3:2 laptop"),
+    (1024.0, 768.0, "a tablet on its side"),
 ];
 
 const SCREENS: [&str; 6] = ["title", "hud", "pause", "result", "upgrades", "port"];
