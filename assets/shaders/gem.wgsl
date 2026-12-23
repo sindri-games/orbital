@@ -9,11 +9,12 @@ fn sprite_shader(input: SpriteShaderInput) -> vec4<f32> {
     let tone = input.color.rgb;
     let kind = i32(input.params.x + 0.5);
     let r = length(q);
+    // Measured outside the branch, where browsers insist derivatives are taken.
+    let d = abs(q.x) * 1.9 + abs(q.y) * 1.15 - 0.42;
+    let aa = fwidth(d);
     if kind == 0 {
         // A cut stone turning on its long axis: its facets widen and close.
         let spin = cos(t);
-        let d = abs(q.x) * 1.9 + abs(q.y) * 1.15 - 0.42;
-        let aa = fwidth(d);
         let inside = smoothstep(aa, -aa, d);
         let facet = smoothstep(-0.03, 0.03, q.x - spin * 0.22 * (1.0 - abs(q.y) * 2.4));
         let top = step(0.0, q.y);

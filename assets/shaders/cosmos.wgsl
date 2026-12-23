@@ -255,11 +255,13 @@ fn sprite_shader(input: SpriteShaderInput) -> vec4<f32> {
     }
 
     // The field: a sheet the ship and every shockwave dents.
+    // Its width on screen is measured outside the branch: browsers refuse a
+    // derivative inside one, though the native renderer does not mind.
+    let to_ship = world - ship;
+    let near = exp(-dot(to_ship, to_ship) * 0.16);
+    let g = (world - to_ship * near * 0.10 - push * 0.55) / 1.1 + vec2<f32>(0.0, flight * 0.05);
+    let w = fwidth(g);
     if where_from + crossing >= 0.5 {
-        let to_ship = world - ship;
-        let near = exp(-dot(to_ship, to_ship) * 0.16);
-        let g = (world - to_ship * near * 0.10 - push * 0.55) / 1.1 + vec2<f32>(0.0, flight * 0.05);
-        let w = fwidth(g);
         let line = max(1.0 - abs(fract(g.x - 0.5) - 0.5) / max(w.x * 1.15, 0.0001), 1.0 - abs(fract(g.y - 0.5) - 0.5) / max(w.y * 1.15, 0.0001));
         let tone = mix(accent(where_from), accent(min(where_from + 1.0, 5.0)), crossing);
         let threat = mix(tone, vec3<f32>(1.0, 0.10, 0.12), input.params.y * 0.7);
