@@ -1,74 +1,79 @@
 /* The title. Nothing is boxed: the sky is the picture. The pick list is the
-   roster a gauntlet can open on. */
+   roster a gauntlet can open on.
+
+   This and port.weave are drawn for a 16:9 screen. Each length is also held to
+   its share of the width (1vh is 0.5625vw there), so a squarer screen shows
+   the same picture smaller instead of running off its sides. Upright screens
+   have a layout of their own in responsive.weave. */
 
 .picker:open { background: #1a1511; border-color: #ffb347; }
 .picker:open .action-ghost-label { color: #ffb347; }
 .pick-list {
-    width: 100%; height: 30vh; x: 0px; y: -18.6vh; padding: 0.6vh; gap: 0.4vh; background: #0b0b10;
+    width: 100%; height: min(30vh, 16.875vw); x: 0px; y: max(-18.6vh, -10.463vw); padding: min(0.6vh, 0.338vw); gap: min(0.4vh, 0.225vw); background: #0b0b10;
     border-color: #ffb347; border-width: 1px; border-radius: 10px;
     box-shadow: 0px 14px 32px #000000c0;
 }
-.pick-option { width: 100%; height: 4.4vh; flex-shrink: 0; background: transparent; border-radius: 6px; }
+.pick-option { width: 100%; height: min(4.4vh, 2.475vw); flex-shrink: 0; background: transparent; border-radius: 6px; }
 .pick-option:hover, .pick-option:focus { background: #2a1d11; }
 .pick-option:checked { background: #3a2410; }
 .pick-option-label {
-    width: 90%; height: 2.6vh; font-size: 1.9vh; line-height: 2.3vh; letter-spacing: 0.3vh;
+    width: 90%; height: min(2.6vh, 1.463vw); font-size: min(1.9vh, 1.069vw); line-height: min(2.3vh, 1.294vw); letter-spacing: min(0.3vh, 0.169vw);
     color: #b3a898; text-align: start;
 }
 .pick-option:checked .pick-option-label { color: #ffb347; }
-.title-divider { width: 0px; height: 0px; x: 0px; y: 2vh; background: #3a3029; }
-.title-difficulty .port-button-label { font-size: 1.8vh; }
+.title-divider { width: 0px; height: 0px; x: 0px; y: min(2vh, 1.125vw); background: #3a3029; }
+.title-difficulty .port-button-label { font-size: min(1.8vh, 1.013vw); }
 .title-panel {
-    width: 168vh; max-width: 98vw; height: 94vh; y: 0px; background: transparent; border-width: 0px;
+    width: min(168vh, 94.5vw); max-width: 98vw; height: min(94vh, 52.875vw); y: 0px; background: transparent; border-width: 0px;
     border-color: transparent; box-shadow: 0px 0px 0px transparent;
 }
 .launch-panel {
-    width: 0px; height: 0px; x: 43vh; y: 0px; background: transparent; border-color: #3a3029;
+    width: 0px; height: 0px; x: min(43vh, 24.188vw); y: 0px; background: transparent; border-color: #3a3029;
     border-width: 0px; border-radius: 10px;
 }
-.title-edition { width: 60vh; height: 2.6vh; x: -50vh; y: 42vh; font-size: 1.8vh; color: #ffb347; letter-spacing: 0.7vh; }
+.title-edition { width: min(60vh, 33.75vw); height: min(2.6vh, 1.463vw); x: max(-50vh, -28.125vw); y: min(42vh, 23.625vw); font-size: min(1.8vh, 1.013vw); color: #ffb347; letter-spacing: min(0.7vh, 0.394vw); }
 .title-wordmark {
-    width: 78vh; height: 26vh; x: -41vh; y: 27vh; font-weight: 700; font-size: 12vh;
-    line-height: 11.4vh; letter-spacing: 0.1vh; text-align: start; color: #fff4e4;
+    width: min(78vh, 43.875vw); height: min(26vh, 14.625vw); x: max(-41vh, -23.063vw); y: min(27vh, 15.188vw); font-weight: 700; font-size: min(12vh, 6.75vw);
+    line-height: min(11.4vh, 6.413vw); letter-spacing: min(0.1vh, 0.057vw); text-align: start; color: #fff4e4;
 }
 .title-story {
-    width: 60vh; height: 7vh; x: -50vh; y: 10vh; font-size: 2.3vh; line-height: 3.2vh;
+    width: min(60vh, 33.75vw); height: min(7vh, 3.938vw); x: max(-50vh, -28.125vw); y: min(10vh, 5.625vw); font-size: min(2.3vh, 1.294vw); line-height: min(3.2vh, 1.8vw);
     color: #d8cbb8; text-align: start;
 }
-.title-start { width: 58vh; height: 11vh; x: -51vh; y: -1vh; border-radius: 4px; }
-.title-start-label { height: 4.6vh; y: 1.6vh; font-size: 4.2vh; line-height: 4.6vh; letter-spacing: 1.6vh; }
+.title-start { width: min(58vh, 32.625vw); height: min(11vh, 6.188vw); x: max(-51vh, -28.688vw); y: max(-1vh, -0.563vw); border-radius: 4px; }
+.title-start-label { height: min(4.6vh, 2.588vw); y: min(1.6vh, 0.9vw); font-size: min(4.2vh, 2.363vw); line-height: min(4.6vh, 2.588vw); letter-spacing: min(1.6vh, 0.9vw); }
 .title-start-sub {
-    width: 100%; height: 2.6vh; y: -3vh; font-size: 1.5vh; line-height: 2.2vh; color: #5a3405;
-    text-align: center; letter-spacing: 0.3vh;
+    width: 100%; height: min(2.6vh, 1.463vw); y: max(-3vh, -1.688vw); font-size: min(1.5vh, 0.844vw); line-height: min(2.2vh, 1.238vw); color: #5a3405;
+    text-align: center; letter-spacing: min(0.3vh, 0.169vw);
 }
-.title-rush { width: 28.3vh; height: 6.6vh; x: -65.85vh; y: -11.4vh; }
-.title-pick { width: 28.3vh; height: 6.6vh; x: -36.15vh; y: -11.4vh; }
-.title-rush .action-label { font-size: 1.9vh; line-height: 2.3vh; height: 2.6vh; }
-.title-pick .action-label { font-size: 1.6vh; line-height: 2vh; height: 2.4vh; }
-.title-difficulty { width: 58vh; height: 6.6vh; x: -51vh; y: -19.4vh; }
-.title-hangar { width: 13.45vh; height: 6vh; x: -73.27vh; y: -27.2vh; }
-.title-archive { width: 13.45vh; height: 6vh; x: -58.42vh; y: -27.2vh; }
-.title-records { width: 13.45vh; height: 6vh; x: -43.57vh; y: -27.2vh; }
-.title-settings { width: 13.45vh; height: 6vh; x: -28.73vh; y: -27.2vh; }
+.title-rush { width: min(28.3vh, 15.919vw); height: min(6.6vh, 3.713vw); x: max(-65.85vh, -37.041vw); y: max(-11.4vh, -6.413vw); }
+.title-pick { width: min(28.3vh, 15.919vw); height: min(6.6vh, 3.713vw); x: max(-36.15vh, -20.335vw); y: max(-11.4vh, -6.413vw); }
+.title-rush .action-label { font-size: min(1.9vh, 1.069vw); line-height: min(2.3vh, 1.294vw); height: min(2.6vh, 1.463vw); }
+.title-pick .action-label { font-size: min(1.6vh, 0.9vw); line-height: min(2vh, 1.125vw); height: min(2.4vh, 1.35vw); }
+.title-difficulty { width: min(58vh, 32.625vw); height: min(6.6vh, 3.713vw); x: max(-51vh, -28.688vw); y: max(-19.4vh, -10.913vw); }
+.title-hangar { width: min(13.45vh, 7.566vw); height: min(6vh, 3.375vw); x: max(-73.27vh, -41.215vw); y: max(-27.2vh, -15.3vw); }
+.title-archive { width: min(13.45vh, 7.566vw); height: min(6vh, 3.375vw); x: max(-58.42vh, -32.862vw); y: max(-27.2vh, -15.3vw); }
+.title-records { width: min(13.45vh, 7.566vw); height: min(6vh, 3.375vw); x: max(-43.57vh, -24.509vw); y: max(-27.2vh, -15.3vw); }
+.title-settings { width: min(13.45vh, 7.566vw); height: min(6vh, 3.375vw); x: max(-28.73vh, -16.161vw); y: max(-27.2vh, -15.3vw); }
 .title-hangar .port-button-label, .title-archive .port-button-label, .title-records .port-button-label, .title-settings .port-button-label {
-    font-size: 1.7vh; letter-spacing: 0px;
+    font-size: min(1.7vh, 0.957vw); letter-spacing: 0px;
 }
 .title-hint {
-    width: 60vh; height: 2.4vh; x: -50vh; y: -40vh; font-size: 1.6vh; line-height: 2.2vh;
-    color: #b3a898; text-align: start; letter-spacing: 0.15vh;
+    width: min(60vh, 33.75vw); height: min(2.4vh, 1.35vw); x: max(-50vh, -28.125vw); y: max(-40vh, -22.5vw); font-size: min(1.6vh, 0.9vw); line-height: min(2.2vh, 1.238vw);
+    color: #b3a898; text-align: start; letter-spacing: min(0.15vh, 0.085vw);
 }
-.title-fleet { width: 56vh; height: 2.6vh; x: 52vh; y: 42vh; font-size: 1.8vh; text-align: end; }
+.title-fleet { width: min(56vh, 31.5vw); height: min(2.6vh, 1.463vw); x: min(52vh, 29.25vw); y: min(42vh, 23.625vw); font-size: min(1.8vh, 1.013vw); text-align: end; }
 .title-best {
-    width: 56vh; height: 3vh; x: 52vh; y: 38vh; font-size: 2.2vh; line-height: 3vh;
-    letter-spacing: 0.5vh; color: #fff4e4; text-align: end;
+    width: min(56vh, 31.5vw); height: min(3vh, 1.688vw); x: min(52vh, 29.25vw); y: min(38vh, 21.375vw); font-size: min(2.2vh, 1.238vw); line-height: min(3vh, 1.688vw);
+    letter-spacing: min(0.5vh, 0.282vw); color: #fff4e4; text-align: end;
 }
-.title-launch-label { width: 56vh; height: 2.4vh; x: 52vh; y: -13.6vh; font-size: 1.6vh; text-align: end; }
+.title-launch-label { width: min(56vh, 31.5vw); height: min(2.4vh, 1.35vw); x: min(52vh, 29.25vw); y: max(-13.6vh, -7.65vw); font-size: min(1.6vh, 0.9vw); text-align: end; }
 .title-contracts {
-    width: 56vh; height: 11vh; x: 52vh; y: -21vh; font-size: 2vh; line-height: 3.2vh;
+    width: min(56vh, 31.5vw); height: min(11vh, 6.188vw); x: min(52vh, 29.25vw); y: max(-21vh, -11.813vw); font-size: min(2vh, 1.125vw); line-height: min(3.2vh, 1.8vw);
     color: #fff4e4; text-align: end;
 }
-.title-pilot-label { width: 30vh; height: 1vh; x: 52vh; y: -30vh; font-size: 1px; line-height: 1px; color: transparent; }
-.title-callsign { width: 30vh; height: 6vh; x: 37vh; y: -36vh; }
-.title-compact { width: 26vh; height: 6vh; x: 67vh; y: -36vh; }
-.title-compact .switch-label { font-size: 1.5vh; letter-spacing: 0.1vh; }
-.title-notice { width: 56vh; height: 6vh; x: 52vh; y: 31vh; font-size: 1.9vh; line-height: 2.6vh; color: #fda4af; text-align: end; }
+.title-pilot-label { width: min(30vh, 16.875vw); height: min(1vh, 0.563vw); x: min(52vh, 29.25vw); y: max(-30vh, -16.875vw); font-size: 1px; line-height: 1px; color: transparent; }
+.title-callsign { width: min(30vh, 16.875vw); height: min(6vh, 3.375vw); x: min(37vh, 20.813vw); y: max(-36vh, -20.25vw); }
+.title-compact { width: min(26vh, 14.625vw); height: min(6vh, 3.375vw); x: min(67vh, 37.688vw); y: max(-36vh, -20.25vw); }
+.title-compact .switch-label { font-size: min(1.5vh, 0.844vw); letter-spacing: min(0.1vh, 0.057vw); }
+.title-notice { width: min(56vh, 31.5vw); height: min(6vh, 3.375vw); x: min(52vh, 29.25vw); y: min(31vh, 17.438vw); font-size: min(1.9vh, 1.069vw); line-height: min(2.6vh, 1.463vw); color: #fda4af; text-align: end; }

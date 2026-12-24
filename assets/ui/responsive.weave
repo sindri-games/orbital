@@ -56,9 +56,9 @@
     .manual-row { height: 6vh; }
     .manual-row .row-value { font-size: 1.6vh; }
     .title-divider { max-width: 84vw; x: 0px; y: 9.6vh; }
-    .pick-list { height: 26vh; y: -16.2vh; }
+    .pick-list { height: 26vh; y: -16.2vh; padding: 0.6vh; gap: 0.4vh; }
     .pick-option { height: 3.8vh; }
-    .pick-option-label { font-size: 1.6vh; }
+    .pick-option-label { font-size: 1.6vh; height: 2.6vh; line-height: 2.3vh; letter-spacing: 0.3vh; }
     .action-label { font-size: 2.3vh; }
     .port-back .action-label, .archive-prev .action-label, .archive-next .action-label, .upgrade-reroll .action-label { font-size: 1.6vh; letter-spacing: 0px; }
     .action-ghost-label { font-size: 1.7vh; }
@@ -68,8 +68,8 @@
     .launch-panel { x: 0px; y: -16vh; }
     .title-difficulty .port-button-label { font-size: 1.5vh; }
     .port-panel { width: 96vw; height: 96vh; }
-    .port-heading { width: 86vw; x: 0px; y: 43vh; font-size: 1.5vh; }
-    .port-credits { width: 86vw; x: 0px; y: 39vh; font-size: 1.3vh; text-align: start; }
+    .port-heading { width: 86vw; x: 0px; y: 43vh; font-size: 1.5vh; height: 3vh; }
+    .port-credits { width: 86vw; x: 0px; y: 39vh; font-size: 1.3vh; text-align: start; height: 3vh; }
     .port-tab { width: 16.4vw; height: 5.6vh; y: 32vh; }
     .port-tab-1 { x: -35.2vw; }
     .port-tab-5 { x: -17.6vw; }
@@ -77,15 +77,15 @@
     .port-tab-3 { x: 17.6vw; }
     .port-tab-4 { x: 35.2vw; }
     .port-ship-art { width: 32vh; height: 32vh; x: 0px; y: 13vh; }
-    .port-ship-kicker { width: 84vw; x: 0px; y: -10.5vh; font-size: 1.2vh; }
+    .port-ship-kicker { width: 84vw; x: 0px; y: -10.5vh; font-size: 1.2vh; height: 3vh; }
     .port-ship-name { width: 84vw; x: 0px; y: -15vh; height: 5vh; font-size: 3.7vh; }
     .port-ship-copy { width: 84vw; x: 0px; y: -24vh; height: 13vh; font-size: 1.6vh; line-height: 2.1vh; }
     .port-equip { width: 84vw; x: 0px; y: -35.5vh; height: 5.5vh; }
     .port-equip .port-button-label { font-size: 1.4vh; }
     .archive-name { width: 82vw; height: 12vh; y: 11vh; font-size: 3vh; line-height: 3.8vh; }
     .archive-copy { width: 80vw; height: 24vh; y: -10vh; font-size: 2vh; line-height: 2.9vh; }
-    .archive-status { width: 84vw; y: -27vh; font-size: 1.1vh; letter-spacing: 0.1vh; }
-    .archive-count { width: 20vw; y: -33vh; font-size: 1.6vh; }
+    .archive-status { width: 84vw; y: -27vh; font-size: 1.1vh; letter-spacing: 0.1vh; height: 3vh; }
+    .archive-count { width: 20vw; y: -33vh; font-size: 1.6vh; height: 3vh; }
     .archive-prev { width: 29vw; height: 5.5vh; y: -33vh; x: -28vw; }
     .archive-next { width: 29vw; height: 5.5vh; y: -33vh; x: 28vw; }
     .port-career { width: 84vw; height: 12vh; x: 0px; y: 20vh; font-size: 1.7vh; line-height: 2.6vh; text-align: center; }
@@ -96,7 +96,7 @@
     .port-record-3 { y: -16vh; }
     .port-record-4 { y: -24vh; }
     .port-record-5 { y: -32vh; }
-    .port-mix-label { width: 25vw; x: -28vw; font-size: 1.5vh; }
+    .port-mix-label { width: 25vw; x: -28vw; font-size: 1.5vh; height: 3vh; }
     .port-mix-0 { y: 23vh; }
     .port-mix-1 { y: 16vh; }
     .port-mix-2 { y: 9vh; }
@@ -115,7 +115,7 @@
     .port-ship-button-1 { x: -11vw; }
     .port-ship-button-2 { x: 11vw; }
     .port-ship-button-3 { x: 33vw; }
-    .port-ship-button .port-button-label { font-size: 1.3vh; }
+    .port-ship-button .port-button-label { font-size: 1.3vh; letter-spacing: 0.05vh; }
     .port-mix-track { width: 49vw; height: 5.4vh; x: 13vw; }
     .port-ship-status { width: 84vw; x: 0px; y: -31vh; height: 2vh; font-size: 1.3vh; }
     .port-rebind { width: 84vw; height: 5.5vh; x: 0px; y: -22vh; }
@@ -135,22 +135,22 @@
     .port-back { width: 82vw; height: 5.5vh; y: -42vh; }
     .pause-settings { width: 84vw; height: 5.4vh; x: 0px; y: -40vh; max-width: 44vh; }
     .title-panel { width: 96vw; height: 97vh; }
-    .title-edition { width: 30vh; height: 1vh; x: 0px; font-size: 1px; line-height: 1px; color: transparent; }
+    .title-edition { width: 30vh; height: 1vh; x: 0px; font-size: 1px; line-height: 1px; color: transparent; y: 42vh; letter-spacing: 0.7vh; }
     .title-fleet { width: 86vw; height: 2vh; x: 0px; y: 45vh; font-size: 1.4vh; text-align: start; }
-    .title-wordmark { width: 86vw; height: 14vh; x: 0px; y: 36vh; font-size: 6.6vh; line-height: 6.6vh; }
+    .title-wordmark { width: 86vw; height: 14vh; x: 0px; y: 36vh; font-size: 6.6vh; line-height: 6.6vh; letter-spacing: 0.1vh; }
     .title-story { width: 86vw; height: 4.6vh; x: 0px; y: 25.6vh; font-size: 1.7vh; line-height: 2.2vh; }
     .title-launch-label { max-width: 84vw; width: 86vw; height: 2vh; x: 0px; y: 21vh; font-size: 1.3vh; text-align: start; }
     .title-contracts { width: 86vw; height: 6.6vh; x: 0px; y: 16.4vh; font-size: 1.5vh; line-height: 2.1vh; text-align: start; }
-    .title-best { max-width: 84vw; width: 86vw; height: 2vh; x: 0px; y: 11vh; font-size: 1.6vh; text-align: start; }
+    .title-best { max-width: 84vw; width: 86vw; height: 2vh; x: 0px; y: 11vh; font-size: 1.6vh; text-align: start; line-height: 3vh; letter-spacing: 0.5vh; }
     .title-pilot-label { max-width: 84vw; x: 0px; }
     .title-callsign { max-width: 84vw; width: 86vw; height: 5.6vh; x: 0px; y: 6vh; }
     .title-start { max-width: 84vw; width: 86vw; height: 9vh; x: 0px; y: -2.6vh; }
-    .title-start-label { font-size: 3vh; y: 1.4vh; height: 3.6vh; letter-spacing: 1vh; }
-    .title-start-sub { line-height: 1.7vh; y: -2.4vh; font-size: 1.3vh; }
+    .title-start-label { font-size: 3vh; y: 1.4vh; height: 3.6vh; letter-spacing: 1vh; line-height: 4.6vh; }
+    .title-start-sub { line-height: 1.7vh; y: -2.4vh; font-size: 1.3vh; height: 2.6vh; letter-spacing: 0.3vh; }
     .title-rush { max-width: 84vw; width: 42vw; height: 5.8vh; x: -22vw; y: -11vh; }
     .title-pick { max-width: 84vw; width: 42vw; height: 5.8vh; x: 22vw; y: -11vh; }
-    .title-rush .action-label { font-size: 1.6vh; }
-    .title-pick .action-label { font-size: 1.3vh; }
+    .title-rush .action-label { font-size: 1.6vh; line-height: 2.3vh; height: 2.6vh; }
+    .title-pick .action-label { font-size: 1.3vh; line-height: 2vh; height: 2.4vh; }
     .title-difficulty { width: 86vw; height: 5.6vh; x: 0px; y: -17.6vh; }
     .title-compact { max-width: 84vw; width: 86vw; height: 5.6vh; x: 0px; y: -24vh; }
     .title-hangar { width: 20vw; height: 5.8vh; y: -30.6vh; x: -33vw; }
@@ -160,13 +160,13 @@
     .title-hangar .port-button-label, .title-archive .port-button-label, .title-records .port-button-label, .title-settings .port-button-label {
         font-size: 1.35vh;
     }
-    .title-hint { max-width: 84vw; width: 86vw; height: 4vh; x: 0px; y: -37vh; font-size: 1.3vh; line-height: 1.8vh; }
+    .title-hint { max-width: 84vw; width: 86vw; height: 4vh; x: 0px; y: -37vh; font-size: 1.3vh; line-height: 1.8vh; letter-spacing: 0.15vh; }
     .title-notice {
         max-width: 84vw; font-size: 1.6vh; line-height: 2.1vh; width: 86vw; height: 4vh; x: 0px;
         y: -42vh; text-align: start;
     }
     .flight-guide { height: 40px; line-height: 17px; width: 88vw; font-size: 13px; }
-    .title-compact .switch-label { font-size: 1.6vh; }
+    .title-compact .switch-label { font-size: 1.6vh; letter-spacing: 0.1vh; }
     .port-tab .port-button-label { font-size: 1.25vh; letter-spacing: 0px; }
     .refit { width: 86vw; height: 9.4vh; x: 0px; }
     .refit-at-0 { y: 22.6vh; }
@@ -177,7 +177,7 @@
     .refit-at-5 { y: -28.4vh; }
     .refit-name { width: 78vw; height: 2.6vh; y: 2.8vh; font-size: 2vh; line-height: 2.4vh; }
     .refit-copy { width: 78vw; height: 2.2vh; y: 0vh; font-size: 1.4vh; line-height: 1.8vh; }
-    .refit-rank { width: 38vw; height: 2vh; x: -20vw; y: -3vh; font-size: 1.3vh; line-height: 1.7vh; }
+    .refit-rank { width: 38vw; height: 2vh; x: -20vw; y: -3vh; font-size: 1.3vh; line-height: 1.7vh; letter-spacing: 0.2vh; }
     .refit-cost { width: 38vw; height: 2vh; x: 20vw; y: -3vh; font-size: 1.4vh; line-height: 1.8vh; }
     .upgrade-panel { max-width: 94vw; width: 98vw; height: 97vh; }
     .upgrade-kicker { width: 44vh; max-width: 84vw; y: 43vh; }
@@ -209,6 +209,7 @@
     .result-hold { width: 84vw; max-width: 44vh; height: 6vh; x: 0px; y: -33vh; }
     .result-hold .action-label { font-size: 1.6vh; }
     .result-rush { width: 44vh; max-width: 84vw; x: 0px; height: 6vh; y: -40.4vh; }
+    .port-button-label { height: 3vh; font-size: 2vh; line-height: 2.5vh; }
 }
 
 @media (orientation: portrait) and (max-width: 700px) {
